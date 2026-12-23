@@ -1,0 +1,1830 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0b0e17" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FlowAffiliate" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='800' font-size='210'%3EFA%3C/text%3E%3C/svg%3E" />
+    <title>FlowAffiliate Studio — AI Video Prompt &amp; Affiliate Script Generator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#0b0e17',
+                        panel: '#121726',
+                        panel2: '#171d2f',
+                        border: '#242c44'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0e17;
+            color: #e2e8f0;
+            font-family: Inter, system-ui, -apple-system, sans-serif;
+        }
+
+        details.cmd-acc>summary {
+            list-style: none;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        details.cmd-acc>summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="sticky top-0 z-40 bg-[#0d111d]/95 backdrop-blur border-b border-border px-4 py-3">
+        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div
+                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center font-bold text-white text-sm shadow-lg shadow-indigo-500/20">
+                    FA
+                </div>
+                <div>
+                    <h1 class="text-base font-bold text-white">FlowAffiliate Studio</h1>
+                    <p class="text-[11px] text-slate-400">Master Character • Custom CTA • Command Library • Gemini API
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                <input id="apiKeyInput" type="password" placeholder="Gemini API Key (AIza... / AQ...)"
+                    class="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                <select id="modelSelect"
+                    class="px-2.5 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500">
+                    <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+                    <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                    <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+                    <option value="gemini-flash-latest">gemini-flash-latest</option>
+                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                </select>
+                <input id="proxyUrlInput" type="url" placeholder="Proxy URL (opsional)"
+                    title="Opsional: URL Cloudflare Worker proxy untuk mengatasi CORS"
+                    class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                <button id="btnSaveKey" type="button"
+                    class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                    Simpan Key
+                </button>
+                <button id="btnTestKey" type="button"
+                    class="px-3 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
+                    Tes Koneksi
+                </button>
+                <button id="btnExportBackup" type="button"
+                    title="Export Karakter, CTA & Riwayat ke file JSON untuk pindah device"
+                    class="px-2.5 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
+                    Export
+                </button>
+                <button id="btnImportBackup" type="button" title="Import data backup JSON dari PC/HP lain"
+                    class="px-2.5 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
+                    Import
+                </button>
+                <input id="importBackupFile" type="file" accept="application/json,.json" class="hidden" />
+                <button id="btnInstallApp" type="button"
+                    class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                    Install App
+                </button>
+                <button id="btnOpenHistory" type="button"
+                    class="px-3 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium transition">
+                    Riwayat (<span id="historyCount">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+        <!-- KIRI: MASTER CHARACTER -->
+        <section class="xl:col-span-3 bg-panel border border-border rounded-2xl p-4 space-y-3 h-fit">
+            <div class="flex items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-sm font-semibold text-white">
+                        Master Character
+                        <span id="charBadge"
+                            class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0
+                            dipilih</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-400">Bisa di-uncheck semua (mode faceless).</p>
+                </div>
+                <button id="btnAddChar" type="button"
+                    class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                    + Tambah
+                </button>
+            </div>
+
+            <div
+                class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-bg border border-border text-[11px]">
+                <div id="charChips" class="flex flex-wrap gap-1 flex-1 min-w-0"></div>
+                <div class="flex gap-2 shrink-0">
+                    <button id="btnAllChars" type="button" class="text-emerald-300 hover:underline">Semua</button>
+                    <button id="btnClearChars" type="button" class="text-rose-300 hover:underline">Kosongkan</button>
+                </div>
+            </div>
+
+            <div id="charList" class="space-y-2 max-h-[620px] overflow-y-auto pr-1"></div>
+        </section>
+
+        <!-- TENGAH: PRODUK & COMMAND -->
+        <section class="xl:col-span-5 space-y-4">
+            <div class="bg-panel border border-border rounded-2xl p-4 space-y-3">
+                <h2 class="text-sm font-semibold text-white">Produk &amp; CTA</h2>
+
+                <div id="productDropzone"
+                    class="border-2 border-dashed border-border hover:border-indigo-500/70 rounded-xl p-3 text-center cursor-pointer bg-bg/60 transition">
+                    <input id="productFile" type="file" accept="image/*" class="hidden" />
+                    <div id="productEmpty" class="py-2 text-xs text-slate-300">Klik atau seret foto produk ke sini</div>
+                    <div id="productPreview" class="hidden flex items-center gap-3 text-left">
+                        <img id="productImg" class="w-16 h-16 rounded-lg object-cover border border-border"
+                            alt="Preview Produk" />
+                        <div class="flex-1 min-w-0">
+                            <p id="productNameFile" class="text-xs font-semibold text-white truncate"></p>
+                            <button id="btnRemoveProduct" type="button"
+                                class="text-[11px] text-rose-400 hover:underline mt-1">
+                                Hapus foto
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input id="prodName" type="text" placeholder="Nama produk (misal: Sarimbit Keluarga)"
+                        class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                    <input id="prodBenefit" type="text" placeholder="Keunggulan (misal: adem, bordir rapi)"
+                        class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <select id="platform"
+                        class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <option value="TikTok Shop / Affiliate">TikTok Shop / Affiliate</option>
+                        <option value="Shopee Video">Shopee Video</option>
+                        <option value="Instagram Reels">Instagram Reels</option>
+                        <option value="YouTube Shorts">YouTube Shorts</option>
+                        <option value="Facebook Reels">Facebook Reels</option>
+                    </select>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-dur="10s"
+                            class="dur-btn py-2 rounded-lg text-xs font-semibold border border-border bg-bg text-slate-400 transition">10s</button>
+                        <button type="button" data-dur="15s"
+                            class="dur-btn py-2 rounded-lg text-xs font-semibold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition">15s</button>
+                    </div>
+                </div>
+
+                <!-- CTA CRUD -->
+                <div class="p-3 rounded-xl bg-bg/80 border border-border space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-semibold text-slate-200">Pilihan CTA (<span id="ctaCount">0</span>
+                            dipilih)</span>
+                        <button id="btnResetCta" type="button" class="text-slate-400 hover:text-amber-300 underline">
+                            Reset bawaan
+                        </button>
+                    </div>
+                    <div id="ctaList" class="flex flex-wrap gap-1.5"></div>
+                    <div class="flex gap-1.5">
+                        <input id="newCtaInput" type="text" placeholder="Tambah CTA custom..."
+                            class="flex-1 px-2.5 py-1.5 rounded-lg bg-panel border border-border text-xs text-white focus:outline-none focus:border-emerald-500" />
+                        <button id="btnAddCta" type="button"
+                            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                            + Tambah
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <input id="paramBg" type="text" placeholder="/background (misal: Karpet Shaggy Putih)"
+                        class="px-2.5 py-1.5 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                    <input id="paramEnv" type="text" placeholder="/environment (misal: Ruang tamu)"
+                        class="px-2.5 py-1.5 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                </div>
+                <textarea id="paramDialog" rows="2" placeholder="/dialog opsional (kosongkan agar dibuat Gemini)"
+                    class="w-full px-2.5 py-1.5 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+
+                <!-- GUARDRAILS: ANTI AI SLOP, FISIKA & DIALOG BERGILIRAN -->
+                <div class="p-3 rounded-xl bg-bg/80 border border-border space-y-1.5">
+                    <div class="text-[11px] font-semibold text-slate-200">Guardrails Kualitas Video &amp; Naskah</div>
+                    <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer">
+                        <input id="chkAntiSlop" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
+                        <span><strong class="text-white">Anti-AI Slop</strong> — Tolak kalimat klise ("wajib punya", "jangan sampai kehabisan", "halo guys") &amp; visual plastik AI.</span>
+                    </label>
+                    <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer">
+                        <input id="chkNoWeirdMotion" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
+                        <span><strong class="text-white">Hindari Gerakan Tidak Masuk Akal</strong> — Kunci anatomi tangan/jari normal, gravitasi alami, gerakan pelan &amp; stabil (anti-morphing).</span>
+                    </label>
+                    <label class="flex items-start gap-2 text-[11px] text-slate-300 cursor-pointer">
+                        <input id="chkSequentialDialog" type="checkbox" checked class="mt-0.5 accent-indigo-500" />
+                        <span><strong class="text-white">Anti-Dialog Bersamaan (&gt;1 Karakter)</strong> — Karakter berbicara bergiliran satu per satu, tidak saling timpa/serempak.</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- PUSTAKA COMMAND -->
+            <div class="bg-panel border border-border rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-white">Pustaka Command (<span id="cmdCount">0</span> aktif)
+                    </h2>
+                    <div class="flex gap-2 items-center">
+                        <button id="btnGeminiRec" type="button"
+                            class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-semibold text-white transition">
+                            Rekomendasi Gemini
+                        </button>
+                        <button id="btnResetCmd" type="button"
+                            class="text-xs text-rose-400 hover:underline">Reset</button>
+                    </div>
+                </div>
+
+                <div id="cmdChips"
+                    class="min-h-[36px] p-2 rounded-xl bg-bg border border-border flex flex-wrap gap-1.5"></div>
+                <input id="cmdSearch" type="text" placeholder="Cari command atau fungsi (misal: /unboxing, cahaya, bokeh, close-up)..."
+                    class="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+
+                <div class="grid grid-cols-3 gap-1.5 bg-bg p-1 rounded-xl border border-border">
+                    <button type="button" data-tab="affiliate"
+                        class="cmd-tab py-1.5 px-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white transition">Affiliate
+                        AI <span id="tabCountAffiliate" class="opacity-75"></span></button>
+                    <button type="button" data-tab="toolkit"
+                        class="cmd-tab py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 transition">Toolkit
+                        Visual <span id="tabCountToolkit" class="opacity-75"></span></button>
+                    <button type="button" data-tab="camera"
+                        class="cmd-tab py-1.5 px-1 rounded-lg text-[11px] font-semibold text-slate-400 transition">Camera
+                        Shot <span id="tabCountCamera" class="opacity-75"></span></button>
+                </div>
+
+                <div id="cmdContainer" class="space-y-2 max-h-[420px] overflow-y-auto pr-1"></div>
+
+                <button id="btnGenerate" type="button"
+                    class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 hover:opacity-95 text-white font-bold text-sm transition shadow-lg shadow-indigo-500/20">
+                    Generate Prompt, Dialog &amp; Caption
+                </button>
+            </div>
+        </section>
+
+        <!-- KANAN: HASIL -->
+        <section class="xl:col-span-4 bg-panel border border-border rounded-2xl p-4 space-y-3 h-fit">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white">Hasil Studio</h2>
+                <button id="btnCopyAll" type="button"
+                    class="px-2.5 py-1 rounded-lg bg-panel2 hover:bg-border border border-border text-xs transition">
+                    Copy Semua
+                </button>
+            </div>
+
+            <div id="statusBox" class="hidden px-3 py-2 rounded-lg text-xs border break-words"></div>
+
+            <div>
+                <div class="flex justify-between text-[11px] text-indigo-300 mb-1">
+                    <span>Prompt Video AI</span>
+                    <button type="button" data-copy="outPrompt" class="copy-btn hover:underline">Copy</button>
+                </div>
+                <textarea id="outPrompt" rows="10"
+                    class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
+            </div>
+            <div>
+                <div class="flex justify-between text-[11px] text-emerald-300 mb-1">
+                    <span>Dialog / VO</span>
+                    <button type="button" data-copy="outVO" class="copy-btn hover:underline">Copy</button>
+                </div>
+                <textarea id="outVO" rows="4"
+                    class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
+            </div>
+            <div>
+                <div class="flex justify-between text-[11px] text-purple-300 mb-1">
+                    <span>Caption &amp; Hashtag</span>
+                    <button type="button" data-copy="outCaption" class="copy-btn hover:underline">Copy</button>
+                </div>
+                <textarea id="outCaption" rows="6"
+                    class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-purple-500"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL KARAKTER -->
+    <div id="charModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div class="bg-panel border border-border rounded-2xl max-w-md w-full p-5 space-y-3">
+            <div class="flex justify-between items-center">
+                <h3 id="charModalTitle" class="text-sm font-bold text-white">Master Character</h3>
+                <button id="btnCloseCharModal" type="button"
+                    class="text-slate-400 hover:text-white text-lg">&times;</button>
+            </div>
+            <input id="charName" type="text" placeholder="Nama karakter"
+                class="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+            <textarea id="charDesc" rows="3"
+                placeholder="Deskripsi / ciri fisik (misal: Wanita 25th, hijab pashmina cream)"
+                class="w-full px-3 py-2 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+            <input id="charPhotoInput" type="file" accept="image/*" class="w-full text-xs text-slate-300" />
+            <div id="charPhotoBox" class="hidden flex items-center gap-3">
+                <img id="charPhotoPreview" class="w-16 h-16 rounded-lg object-cover border border-border"
+                    alt="Preview Karakter" />
+                <button id="btnRemoveCharPhoto" type="button" class="text-xs text-rose-400 hover:underline">Hapus
+                    foto</button>
+            </div>
+            <p id="charModalError" class="hidden text-xs text-rose-400"></p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="btnCancelChar" type="button"
+                    class="px-3 py-1.5 rounded-xl bg-panel2 border border-border text-xs">Batal</button>
+                <button id="btnSaveChar" type="button"
+                    class="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL RIWAYAT -->
+    <div id="historyModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+        <div class="bg-panel border border-border rounded-2xl max-w-2xl w-full max-h-[80vh] flex flex-col">
+            <div class="p-4 border-b border-border flex justify-between items-center">
+                <h3 class="text-sm font-bold text-white">Riwayat Studio</h3>
+                <div class="flex gap-3 items-center">
+                    <button id="btnClearHistory" type="button" class="text-xs text-rose-400 hover:underline">Hapus
+                        Semua</button>
+                    <button id="btnCloseHistory" type="button"
+                        class="text-slate-400 hover:text-white text-lg">&times;</button>
+                </div>
+            </div>
+            <div id="historyList" class="p-4 overflow-y-auto space-y-2 text-xs"></div>
+        </div>
+    </div>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const $ = id => document.getElementById(id);
+
+            const STORE = {
+                chars: 'fa_clean_chars',
+                selChars: 'fa_clean_sel_chars',
+                ctas: 'fa_clean_ctas',
+                hist: 'fa_clean_hist',
+                key: 'fa_clean_key',
+                model: 'fa_clean_model',
+                proxy: 'fa_clean_proxy',
+                guardrails: 'fa_clean_guardrails'
+            };
+
+            const ACTIVE_MODELS = [
+                'gemini-3.5-flash-lite',
+                'gemini-3.5-flash',
+                'gemini-3.5-pro',
+                'gemini-flash-latest',
+                'gemini-2.5-flash',
+                'gemini-2.5-pro'
+            ];
+            const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+            const DEFAULT_API_BASE = 'https://generativelanguage.googleapis.com';
+
+            const DEFAULT_CTAS = [
+                { id: '1', text: 'klik di bio', checked: false },
+                { id: '2', text: 'klik keranjang kuning', checked: false },
+                { id: '3', text: 'klik link di bawah', checked: false },
+                { id: '4', text: 'klik link di atas', checked: false },
+                { id: '5', text: 'klik link yang tertera', checked: false }
+            ];
+
+            const COMBO_PRESETS = [
+                {
+                    id: 'combo1',
+                    name: 'Combo 1 — Unboxing UGC Detail',
+                    cmds: ['/unboxing', '/ugcproducthook', '/detailproductlook'],
+                    desc: 'Buka paket dengan hook UGC, ditutup sorotan detail produk.'
+                },
+                {
+                    id: 'combo2',
+                    name: 'Combo 2 — Faceless Sinematik',
+                    cmds: ['/faceless', '/ugccinematicproduct', '/detailproductlook'],
+                    desc: 'Video tanpa wajah bernuansa sinematik dengan detail produk yang jelas.'
+                },
+                {
+                    id: 'combo3',
+                    name: 'Combo 3 — Uji Produk Iklan Studio',
+                    cmds: ['/faceless', '/producttest', '/photoshootad'],
+                    desc: 'Produk dicoba tanpa menampilkan wajah, berakhir di tampilan ala foto iklan.'
+                },
+                {
+                    id: 'combo4',
+                    name: 'Combo 4 — POV Tangan + Top-Down',
+                    cmds: ['/povhandproduct', '/faceless', '/topdownshot', '/detailproductlook'],
+                    focusField: 'paramBg',
+                    desc: 'Tangan memperagakan produk dari atas tanpa wajah, dengan sorotan detail dan latar sesuai isian /background.'
+                },
+                {
+                    id: 'combo5',
+                    name: 'Combo 5 — Unboxing Tanpa Dialog',
+                    cmds: ['/unboxing', '/nodialog', '/detailproductlook'],
+                    desc: 'Unboxing tanpa dialog, ditutup sorotan detail produk.'
+                },
+                {
+                    id: 'combo6',
+                    name: 'Combo 6 — Affiliate Profesional Tanpa Dialog',
+                    cmds: ['/affiliateprofessional', '/detailproductlook', '/nodialog'],
+                    desc: 'Tampilan affiliate profesional tanpa dialog, dengan detail produk yang jelas.'
+                },
+                {
+                    id: 'combo7',
+                    name: 'Combo 7 — Unboxing Indonesia + Karpet Putih',
+                    cmds: ['/unboxing', '/indonesian'],
+                    presetBg: 'KarpetShaggyPutih',
+                    focusField: 'paramDialog',
+                    desc: 'Unboxing bernuansa Indonesia di atas latar karpet shaggy putih, dengan dialog sesuai isian.'
+                },
+                {
+                    id: 'combo8',
+                    name: 'Combo 8 — POV Tangan + Latar & Dialog',
+                    cmds: ['/povhandproduct', '/faceless', '/topdownshot', '/detailproductlook'],
+                    focusField: 'paramBg',
+                    desc: 'Sama seperti Combo 4, ditambah latar (/background) dan dialog (/dialog) sesuai isian.'
+                },
+                {
+                    id: 'combo9',
+                    name: 'Combo 9 — UGC Detail + Lingkungan & Dialog',
+                    cmds: ['/ugcproduct', '/detailproductlook'],
+                    focusField: 'paramEnv',
+                    desc: 'Produk bergaya UGC dengan sorotan detail, di lingkungan (/environment) dan dialog (/dialog) sesuai isian.'
+                }
+            ];
+
+            const COMMANDS = {
+                affiliate: [
+                    {
+                        title: 'Format Dasar Konten Affiliate', open: true, items: [
+                            ['/ugcproducthook', 'Pembuka ala kreator UGC yang langsung menarik perhatian ke produk sejak detik awal.'],
+                            ['/unboxing', 'Alur paket tiba → dibuka → isi dan detail diperlihatkan → ditutup ajakan beli.'],
+                            ['/photoshootad', 'Tampilan produk bergaya foto iklan studio yang rapi dan menjual.'],
+                            ['/povproductdemo', 'Demo produk dari sudut pandang orang pertama, seolah penonton sendiri yang memakainya.'],
+                            ['/faceless', 'Konten tanpa wajah pembicara, sehingga sorotan sepenuhnya jatuh pada produk.'],
+                            ['/ugccinematicproduct', 'Produk ala UGC dengan sentuhan visual sinematik yang terasa lebih premium.'],
+                            ['/detailproductlook', 'Sorotan dekat pada tekstur, bahan, dan finishing produk.'],
+                            ['/ugcproduct', 'Produk tampil dengan gaya kreator UGC yang santai dan terasa autentik.'],
+                            ['/affiliateprofessional', 'Tampilan affiliate yang rapi, bersih, dan profesional.'],
+                            ['/nodialog', 'Video tanpa ucapan; murni visual.'],
+                            ['/indonesian', 'Konten bernuansa Indonesia, termasuk bahasa yang dipakai.'],
+                            ['/dialog:...', 'Menentukan kalimat yang diucapkan; isi pada kolom /dialog di atas.', 'paramDialog'],
+                            ['/background:...', 'Menentukan latar belakang; isi pada kolom /background di atas (mis. KarpetShaggyPutih).', 'paramBg'],
+                            ['/environment:...', 'Menentukan lingkungan atau lokasi adegan; isi pada kolom /environment di atas.', 'paramEnv']
+                        ]
+                    },
+                    {
+                        title: 'Alur Narasi Jualan', items: [
+                            ['/hookreview', 'Hook → perkenalan produk → keunggulan → ajakan beli.'],
+                            ['/problem-solution', 'Masalah diangkat dulu, produk hadir sebagai solusi, hasilnya diperlihatkan, lalu ajakan beli.'],
+                            ['/beforeafter', 'Kondisi awal → pemakaian → hasil akhir → ajakan beli; bisa untuk outfit maupun ruangan.'],
+                            ['/tryon', 'Kondisi awal → dipakai → tampil full body → detail → ajakan beli; bisa untuk beberapa outfit sekaligus.'],
+                            ['/3reasons', 'Tiga alasan produk layak dilirik, lalu ajakan beli.'],
+                            ['/honestreview', 'Ulasan terbuka tentang plus dan minusnya, ditutup ajakan beli.'],
+                            ['/viraltest', 'Dari "katanya bagus" → dicoba langsung → hasilnya → ajakan beli.'],
+                            ['/comparison', 'Dua produk diadu, ada pemenangnya, lalu ajakan beli.'],
+                            ['/storyaffiliate', 'Cerita pribadi yang mengantar ke produk, lalu ajakan beli.'],
+                            ['/softsell', 'Ulasan dengan gaya menjual halus yang tidak terasa memaksa.']
+                        ]
+                    },
+                    {
+                        title: 'Fashion: Gaya & Styling', items: [
+                            ['/getreadywithme', 'Siap-siap bareng, lengkap dengan proses mengenakan outfit.'],
+                            ['/outfitcheck', 'Memperlihatkan tampilan outfit utuh dari kepala hingga kaki.'],
+                            ['/ootd', 'Outfit hari ini dengan pose yang luwes dan natural.'],
+                            ['/mixmatch', 'Satu produk dipadupadankan dalam beberapa kombinasi.'],
+                            ['/styletips', 'Saran cara menata dan memadukan produk.'],
+                            ['/fashionreview', 'Ulasan outfit dengan gaya bicara kreator UGC.'],
+                            ['/modestootd', 'OOTD dengan gaya busana modest.'],
+                            ['/transferoutfit', 'Memindahkan outfit dari gambar referensi ke model.'],
+                            ['/tryonoutfit', 'Model mencoba outfit yang dipilih.']
+                        ]
+                    },
+                    {
+                        title: 'Fashion: Bahan, Potongan & Gerak Kain', items: [
+                            ['/detailcheck', 'Memeriksa bahan, jahitan, dan model dari jarak dekat.'],
+                            ['/bodyfit', 'Memperlihatkan bagaimana produk jatuh di badan.'],
+                            ['/gamischeck', 'Ulasan gamis dalam tampak penuh seluruh badan.'],
+                            ['/dresscheck', 'Menunjukkan potongan dan jatuhnya dress.'],
+                            ['/kaftanflow', 'Kain kaftan bergerak saat model berjalan atau berputar.'],
+                            ['/dressflow', 'Model berjalan dengan kain dress yang melambai alami.'],
+                            ['/rayonreview', 'Menonjolkan karakter bahan rayon.'],
+                            ['/jumbofit', 'Fokus pada ukuran jumbo dan potongannya.'],
+                            ['/gamistryon', 'Coba pakai gamis sekaligus memperlihatkan detail produk.']
+                        ]
+                    },
+                    {
+                        title: 'Tas, Sepatu & Aksesori', items: [
+                            ['/bagcheck', 'Ulasan tas beserta isi dan detail kompartemennya.'],
+                            ['/whatsinmybag', 'Isi tas dikeluarkan satu per satu ("what\'s in my bag").'],
+                            ['/shoefit', 'Sepatu dikenakan, dilengkapi shot saat berjalan.'],
+                            ['/accessorycheck', 'Detail aksesori saat sedang dipakai.'],
+                            ['/matchit', 'Memadankan aksesori dengan outfit yang dikenakan.'],
+                            ['/detailreview', 'Close-up material dan detail produk.']
+                        ]
+                    },
+                    {
+                        title: 'Beauty & Skincare', items: [
+                            ['/grwmbeauty', 'Get Ready With Me versi kecantikan.'],
+                            ['/makeuplook', 'Perubahan wajah sebelum dan sesudah make up.'],
+                            ['/skincareroutine', 'Urutan langkah pemakaian produk.'],
+                            ['/beforeafterbeauty', 'Perbandingan kondisi sebelum dan sesudah pemakaian.'],
+                            ['/beautyreview', 'Ulasan dari sudut pandang pengguna biasa.'],
+                            ['/producttest', 'Produk dicoba langsung di depan kamera.'],
+                            ['/getthelook', 'Membuat tampilan yang meniru sebuah referensi.']
+                        ]
+                    },
+                    {
+                        title: 'Gadget & Elektronik', items: [
+                            ['/unbox', 'Membuka kemasan gadget.'],
+                            ['/firstimpression', 'Kesan pertama saat produk baru dipegang.'],
+                            ['/gadgetreview', 'Ulasan berdasarkan pemakaian nyata.'],
+                            ['/setup', 'Proses memasang dan menyiapkan gadget.'],
+                            ['/featurecheck', 'Mendemonstrasikan fitur-fitur utama.'],
+                            ['/worthit', 'Penilaian: layak dibeli atau tidak.']
+                        ]
+                    },
+                    {
+                        title: 'Rumah, Dapur & Lifestyle', items: [
+                            ['/roommakeover', 'Perubahan ruangan sebelum dan sesudah.'],
+                            ['/homefinds', 'Temuan produk rumah yang menarik.'],
+                            ['/homereview', 'Ulasan produk dalam pemakaian sehari-hari.'],
+                            ['/setupwithme', 'Menata ruangan bersama produk.'],
+                            ['/cleanwithme', 'Bersih-bersih sambil menampilkan produk.'],
+                            ['/kitchenfinds', 'Produk dapur pilihan.'],
+                            ['/organization', 'Sebelum dan sesudah merapikan barang.']
+                        ]
+                    }
+                ],
+                toolkit: [
+                    {
+                        title: 'Gaya Ilustrasi & Animasi', open: true, items: [
+                            ['/anime', 'Tampilan ilustrasi animasi ala Jepang.'],
+                            ['/AnimeStyle', 'Tampilan ilustrasi animasi ala Jepang (varian tag).'],
+                            ['/GhibliMood', 'Animasi lembut yang hangat, damai, dan magis ala Studio Ghibli.'],
+                            ['/MangaMotion', 'Panel manga hitam-putih yang digerakkan secara dinamis.'],
+                            ['/ComicBook', 'Komik ala Barat dengan garis tinta tebal dan efek halftone.'],
+                            ['/pixelart', 'Grafis piksel retro seperti game 8-bit atau 16-bit.'],
+                            ['/PixelWorld', 'Dunia piksel retro seperti game 8-bit atau 16-bit.'],
+                            ['/claymation', 'Animasi stop-motion dari plastisin atau tanah liat.'],
+                            ['/sketch', 'Goresan pensil atau sketsa tangan hitam-putih.'],
+                            ['/watercolor', 'Sapuan cat air yang lembut dan transparan.'],
+                            ['/oilpainting', 'Sapuan kuas tebal bertekstur seperti lukisan cat minyak.']
+                        ]
+                    },
+                    {
+                        title: 'Retro & Tekstur Film', items: [
+                            ['/noir', 'Hitam-putih berkontras tajam ala film detektif klasik 1940-an.'],
+                            ['/vintage', 'Warna dan nuansa klasik khas era 1980-an.'],
+                            ['/Retro80s', 'Nuansa retro klasik khas era 1980-an.'],
+                            ['/Vaporwave', 'Estetika 90-an dengan palet ungu, merah muda, dan pastel neon.'],
+                            ['/Y2KAesthetic', 'Gaya futuristik khas pergantian milenium awal 2000-an.'],
+                            ['/FilmGrain', 'Butiran halus film seluloid yang otentik.'],
+                            ['/VHSLook', 'Distorsi garis dan warna khas pita kaset VHS lawas.']
+                        ]
+                    },
+                    {
+                        title: 'Genre Sinematik', items: [
+                            ['/Cinematic', 'Tampilan dan rasio layar lebar ala film berkualitas tinggi.'],
+                            ['/MovieScene', 'Komposisi adegan sinematik ala layar lebar.'],
+                            ['/HollywoodShot', 'Sinematografi mahal bergaya blockbuster Hollywood.'],
+                            ['/NetflixStyle', 'Color grading dan komposisi seperti serial streaming modern.'],
+                            ['/MarvelIntro', 'Pembuka penuh aksi epik ala film superhero.'],
+                            ['/ActionSequence', 'Adegan aksi cepat, intens, dan memacu adrenalin.'],
+                            ['/ThrillerScene', 'Suasana gelap, tegang, dan misterius.'],
+                            ['/DramaShot', 'Penekanan emosi yang dalam dan menyentuh.'],
+                            ['/EpicFinale', 'Penutup klimaks yang megah dan membekas.']
+                        ]
+                    },
+                    {
+                        title: 'Sci-Fi & Teknologi Masa Depan', items: [
+                            ['/SciFiMovie', 'Adegan fiksi ilmiah dengan teknologi tinggi.'],
+                            ['/Cyberpunk', 'Metropolis masa depan yang gelap dengan lampu neon.'],
+                            ['/NeonCity', 'Kota futuristik penuh cahaya neon.'],
+                            ['/FutureWorld', 'Dunia masa depan yang ditopang teknologi canggih.'],
+                            ['/AIWorld', 'Dunia masa depan yang ditopang kecerdasan buatan.'],
+                            ['/VirtualReality', 'Dunia simulasi digital yang interaktif.'],
+                            ['/HolographicUI', 'Antarmuka hologram transparan yang melayang di udara.'],
+                            ['/MatrixMode', 'Hujan kode hijau ala dunia The Matrix.'],
+                            ['/RobotVision', 'Pandangan mata robot dengan overlay data (HUD).'],
+                            ['/SpaceStation', 'Modul stasiun luar angkasa futuristik.'],
+                            ['/MarsMission', 'Lanskap planet Mars dan misi antariksa.']
+                        ]
+                    },
+                    {
+                        title: 'Fantasi & Dunia Mimpi', items: [
+                            ['/Dreamscape', 'Lanskap surealis yang artistik seperti alam mimpi.'],
+                            ['/FairyForest', 'Hutan ajaib dengan kilau mistis dan tanaman bercahaya.'],
+                            ['/MagicPortal', 'Gerbang bercahaya berpusar yang menghubungkan dua dunia.'],
+                            ['/FloatingIslands', 'Gugusan pulau fantasi yang melayang di langit.'],
+                            ['/CloudKingdom', 'Istana megah di atas hamparan awan.'],
+                            ['/CrystalWorld', 'Dunia kristal berkilau yang membiaskan cahaya.'],
+                            ['/FantasyCastle', 'Kastil magis megah seperti dongeng klasik.']
+                        ]
+                    },
+                    {
+                        title: 'Cahaya & Waktu Keemasan', items: [
+                            ['/GoldenHour', 'Cahaya keemasan hangat menjelang matahari terbenam.'],
+                            ['/BlueHour', 'Nuansa biru sejuk sesaat setelah matahari tenggelam.'],
+                            ['/SunriseMagic', 'Sinar fajar pagi yang cerah dan magis.'],
+                            ['/sunset', 'Cahaya senja dramatis dengan semburat jingga kemerahan.'],
+                            ['/SunsetGlow', 'Pendar cahaya senja hangat jingga kemerahan.'],
+                            ['/Moonlight', 'Cahaya malam temaram dari sinar bulan.'],
+                            ['/studio', 'Pencahayaan studio komersial (rim light, softbox).'],
+                            ['/neon', 'Lampu neon warna-warni berkontras tinggi.'],
+                            ['/CloudBreak', 'Awan terbuka dan sinar matahari menembus ke bawah (god rays).'],
+                            ['/dust', 'Debu halus melayang di bawah sorot cahaya dramatis.']
+                        ]
+                    },
+                    {
+                        title: 'Cuaca, Langit & Alam', items: [
+                            ['/AuroraSky', 'Langit malam berhias tirai aurora borealis.'],
+                            ['/GalaxyWalk', 'Latar bertabur bintang, nebula, dan galaksi.'],
+                            ['/underwater', 'Suasana bawah air dengan bias cahaya matahari yang menembus.'],
+                            ['/UnderwaterDream', 'Visual bawah air bernuansa magis dan tenang.'],
+                            ['/rain', 'Hujan rintik dengan suasana tenang atau melankolis.'],
+                            ['/RainMood', 'Atmosfer hujan melankolis dengan pantulan basah.'],
+                            ['/snow', 'Salju turun perlahan dan menyejukkan.'],
+                            ['/SnowFall', 'Hujan salju lembut menyelimuti adegan.'],
+                            ['/fog', 'Kabut tebal yang menyelimuti dan terasa misterius.'],
+                            ['/FogScene', 'Adegan berkabut tebal penuh atmosfer misterius.'],
+                            ['/StormMode', 'Badai dramatis dengan kilat dan angin kencang.'],
+                            ['/thunderstorm', 'Badai petir dramatis dengan kilatan cahaya.'],
+                            ['/fireworks', 'Kembang api warna-warni meriah di langit malam.']
+                        ]
+                    },
+                    {
+                        title: 'Gerakan Kamera', items: [
+                            ['/pushin', 'Kamera bergerak pelan mendekati subjek.'],
+                            ['/pullback', 'Kamera menjauh perlahan dari subjek.'],
+                            ['/pan', 'Kamera menoleh menyamping, ke kiri atau ke kanan.'],
+                            ['/tilt', 'Kamera menengadah atau menunduk pada posisi tetap.'],
+                            ['/roll', 'Bingkai dimiringkan memutar pada sumbu lensa (efek dutch angle).'],
+                            ['/dollypan', 'Kamera maju ke arah objek sambil bergeser ke samping.'],
+                            ['/zoom', 'Lensa memperbesar atau memperkecil tampilan tanpa menggerakkan kamera.'],
+                            ['/orbit', 'Kamera mengelilingi subjek dalam gerakan melingkar.'],
+                            ['/orbitshot', 'Shot memutar mengelilingi subjek 360°.'],
+                            ['/tracking', 'Kamera membuntuti subjek dan menyamai laju geraknya.'],
+                            ['/trackingshot', 'Shot mengikuti pergerakan subjek secara dinamis.'],
+                            ['/gimbalwalk', 'Gerakan maju mengikuti langkah dengan hasil mulus seperti memakai gimbal.'],
+                            ['/handheld', 'Goyangan halus khas kamera yang dipegang tangan.'],
+                            ['/crane', 'Kamera terangkat atau turun dengan jangkauan lebar seperti lengan crane.'],
+                            ['/craneshot', 'Pergerakan vertikal lebar menggunakan crane.'],
+                            ['/flythrough', 'Kamera meluncur menembus ruang dengan lincah ala drone FPV.'],
+                            ['/fpvflythrough', 'Terbang lincah menembus ruang ala drone FPV.'],
+                            ['/continuous', 'Satu rangkaian pengambilan gambar tanpa potongan (one-shot).']
+                        ]
+                    },
+                    {
+                        title: 'Sudut & Ukuran Shot', items: [
+                            ['/establishing', 'Shot lebar pembuka yang memperkenalkan lokasi dan suasana.'],
+                            ['/extremelongshot', 'Jarak sangat jauh agar skala lingkungan terasa.'],
+                            ['/wideangle', 'Lensa lebar yang menangkap banyak unsur dalam satu bingkai.'],
+                            ['/mediumshot', 'Subjek terlihat dari pinggang ke atas.'],
+                            ['/closeup', 'Bidikan dekat pada wajah, ekspresi, atau detail objek.'],
+                            ['/macrophoto', 'Pembesaran ekstrem hingga tekstur terkecil terlihat jelas.'],
+                            ['/macroshot', 'Bidikan makro sangat dekat pada tekstur detail.'],
+                            ['/overhead', 'Kamera tepat di atas subjek menghadap ke bawah (bird\'s eye view).'],
+                            ['/lowangle', 'Kamera dari bawah memandang ke atas, subjek tampak gagah dan berwibawa.'],
+                            ['/highangle', 'Kamera dari atas memandang ke bawah.'],
+                            ['/pov', 'Pandangan orang pertama, seolah lewat mata sang pelaku.'],
+                            ['/droneview', 'Pemandangan dari ketinggian ala drone dengan nuansa sinematik.'],
+                            ['/dronereveal', 'Gerakan drone naik/maju menyingkap pemandangan luas.'],
+                            ['/helicoptershot', 'Bidikan udara jarak jauh ala helikopter.']
+                        ]
+                    },
+                    {
+                        title: 'Waktu & Tempo', items: [
+                            ['/timelapse', 'Perubahan waktu dipadatkan dengan cepat dari kamera yang diam.'],
+                            ['/hyperlapse', 'Kamera bergerak sambil memadatkan waktu.'],
+                            ['/slowmotion', 'Gerakan diperlambat untuk memperlihatkan detail halus.'],
+                            ['/speedramp', 'Kecepatan berganti cepat dan lambat dalam satu klip.'],
+                            ['/fastforward', 'Pemercepatan rekaman dengan laju konstan.'],
+                            ['/reverse', 'Rekaman diputar mundur.'],
+                            ['/daytonight', 'Peralihan mulus dari siang ke malam.'],
+                            ['/nighttoday', 'Peralihan mulus dari malam ke pagi atau siang.'],
+                            ['/morph', 'Satu bentuk berubah bertahap menjadi bentuk lain.'],
+                            ['/freeze', 'Aksi berhenti sejenak seperti foto beku (freeze frame).']
+                        ]
+                    },
+                    {
+                        title: 'Fokus & Isolasi Subjek', items: [
+                            ['/focus', 'Mempertajam dan mengunci fokus pada subjek utama.'],
+                            ['/blur', 'Latar dibuat kabur lembut (depth of field atau bokeh).'],
+                            ['/rackfocus', 'Titik fokus bergeser tegas dari latar depan ke latar belakang.'],
+                            ['/facedetect', 'Fokus otomatis mengunci dan mengikuti wajah subjek.'],
+                            ['/isolate', 'Subjek dipisahkan tegas dari lingkungan di sekitarnya.']
+                        ]
+                    },
+                    {
+                        title: 'Reveal & Efek Produk', items: [
+                            ['/SmokeReveal', 'Produk menyingkap diri dari balik kepulan asap pekat.'],
+                            ['/FireReveal', 'Produk muncul di tengah kobaran api.'],
+                            ['/WaterReveal', 'Produk hadir bersama percikan dan deburan air.'],
+                            ['/IceReveal', 'Produk keluar setelah bongkahan es pecah.'],
+                            ['/LightningReveal', 'Produk terungkap lewat sambaran kilat.'],
+                            ['/InkSplash', 'Tinta menyebar artistik hingga membentuk produk.'],
+                            ['/PaintExplosion', 'Cat warna-warni meledak dan menyingkap produk.'],
+                            ['/PowderBurst', 'Semburan bubuk berwarna meledak di sekitar produk.'],
+                            ['/GlassBreak', 'Kaca pecah dramatis tepat di depan produk.'],
+                            ['/ShatterTransition', 'Peralihan adegan dengan bidang layar pecah menjadi serpihan.'],
+                            ['/SupercarReveal', 'Supercar tampil gagah dengan pencahayaan ala film.'],
+                            ['/TechReveal', 'Produk teknologi tampil dengan aksen digital modern.'],
+                            ['/360Spin', 'Produk berputar penuh 360° agar semua sisi terlihat.'],
+                            ['/FloatingProduct', 'Produk mengambang anggun seolah tanpa gravitasi.']
+                        ]
+                    },
+                    {
+                        title: 'Iklan Layar & Luar Ruang', items: [
+                            ['/TimesSquare3DReveal', 'Iklan 3D optik raksasa pada layar lengkung ala Times Square.'],
+                            ['/BillboardReveal', 'Produk tampil di papan reklame besar di tengah kota.'],
+                            ['/HologramBillboard', 'Billboard hologram transparan bernuansa futuristik.'],
+                            ['/LEDWallAd', 'Promosi di dinding LED berukuran raksasa.'],
+                            ['/CityScreenTakeover', 'Seluruh layar videotron kota dipenuhi visual produk.'],
+                            ['/FloatingBillboard', 'Papan iklan canggih yang melayang di udara.'],
+                            ['/BuildingProjection', 'Video mapping: visual produk diproyeksikan ke fasad gedung.'],
+                            ['/BusStopAd', 'Mockup iklan realistis di layar halte bus.'],
+                            ['/SubwayAd', 'Iklan di stasiun dan di dalam gerbong kereta bawah tanah.'],
+                            ['/MallDisplay', 'Etalase promosi premium di dalam pusat perbelanjaan mewah.']
+                        ]
+                    },
+                    {
+                        title: 'Presentasi Produk Premium', items: [
+                            ['/ProductLaunch', 'Suasana panggung peluncuran produk yang megah.'],
+                            ['/LuxuryProduct', 'Tampilan yang membuat produk terkesan mahal dan eksklusif.'],
+                            ['/PerfumeAd', 'Nuansa elegan nan mewah ala iklan parfum.'],
+                            ['/JewelryShowcase', 'Kilau dan pantulan cahaya pada perhiasan di etalase.'],
+                            ['/WatchCommercial', 'Pencahayaan presisi dan close-up detail jam tangan mewah.'],
+                            ['/ShoeSpotlight', 'Lampu sorot menjadikan sepatu sebagai pusat perhatian.']
+                        ]
+                    },
+                    {
+                        title: 'Gaya Hidup Mewah & Panggung', items: [
+                            ['/CEOStyle', 'Aura pemimpin profesional yang berwibawa dan berkelas.'],
+                            ['/LuxuryWalk', 'Berjalan santai dengan busana mewah dan percaya diri.'],
+                            ['/FashionRunway', 'Suasana catwalk peragaan busana profesional.'],
+                            ['/StreetLuxury', 'Busana mewah modern berpadu dengan latar jalanan kota.'],
+                            ['/RichLifestyle', 'Potret gaya hidup glamor kalangan atas.'],
+                            ['/YachtScene', 'Bersantai di atas kapal pesiar di tengah laut.'],
+                            ['/PenthouseView', 'Interior penthouse dengan panorama kota.'],
+                            ['/PrivateJet', 'Eksklusivitas di kabin jet pribadi.'],
+                            ['/VIPArrival', 'Kedatangan tamu kehormatan bak karpet merah.']
+                        ]
+                    },
+                    {
+                        title: 'Suasana Ruang & Workspace', items: [
+                            ['/CozyMorning', 'Pagi yang tenang, hangat, dan nyaman di rumah.'],
+                            ['/CoffeeAesthetic', 'Momen menyeduh dan minum kopi yang tenang dan estetik.'],
+                            ['/CafeScene', 'Suasana santai di kafe modern.'],
+                            ['/DeskSetup', 'Meja kerja minimalis dan rapi ala kreator konten.'],
+                            ['/CreatorDesk', 'Setup meja kreator konten yang estetik.'],
+                            ['/GamingSetup', 'Ruang gaming canggih dengan lampu LED RGB.'],
+                            ['/StudyVibes', 'Suasana belajar yang fokus dan produktif.'],
+                            ['/Productivity', 'Suasana kerja yang fokus dan produktif.'],
+                            ['/HomeOffice', 'Ruang kerja pribadi di rumah yang nyaman dan tertata.'],
+                            ['/MinimalRoom', 'Ruangan bersih, lega, bergaya minimalis modern.']
+                        ]
+                    },
+                    {
+                        title: 'Kontrol Teknis Lanjutan', items: [
+                            ['/keyframe', 'Menentukan titik-titik perubahan penting pada alur animasi.'],
+                            ['/seamless', 'Video berulang (loop) yang tersambung mulus.'],
+                            ['/upscale', 'Menaikkan resolusi, ketajaman, dan detail video.'],
+                            ['/depthmap', 'Mengatur informasi kedalaman 3D pada rekaman.'],
+                            ['/recompose', 'Menyusun ulang framing dan komposisi subjek.'],
+                            ['/stabilize', 'Meredam guncangan agar footage tetap halus.'],
+                            ['/colorgrade', 'Koreksi dan grading warna berstandar profesional secara otomatis.'],
+                            ['/multicam', 'Simulasi perpindahan antar beberapa sudut kamera.']
+                        ]
+                    }
+                ],
+                camera: [
+                    {
+                        title: 'Command Kamera di Combo Affiliate', open: true, items: [
+                            ['/povhandproduct', 'Sudut pandang orang pertama dengan tangan yang memegang dan memperagakan produk.'],
+                            ['/flatlaycamera', 'Kamera mengarah lurus ke bawah pada produk yang tertata di permukaan datar (flat lay).'],
+                            ['/topdownshot', 'Bidikan tegak lurus dari atas ke bawah.']
+                        ]
+                    },
+                    {
+                        title: 'Jenis Camera Shot: Ukuran Bingkai', open: true, items: [
+                            ['/extremelongshot', 'Extreme long shot — Subjek tampak kecil di tengah lanskap luas; menonjolkan skala dan suasana.'],
+                            ['/wideangle', 'Long shot (wide) — Seluruh badan subjek terlihat bersama lingkungan di sekitarnya.'],
+                            ['full shot', 'Full shot — Subjek utuh dari kepala sampai kaki, dengan sedikit ruang di sekitarnya.'],
+                            ['/mediumshot', 'Medium shot — Subjek dari pinggang ke atas; seimbang antara ekspresi dan gestur.'],
+                            ['medium close-up', 'Medium close-up — Dari dada ke atas; terasa lebih akrab dan ekspresi mulai dominan.'],
+                            ['/closeup', 'Close-up — Wajah atau satu objek memenuhi bingkai.'],
+                            ['/macrophoto', 'Extreme close-up — Bagian sangat kecil (mata atau tekstur bahan) mengisi seluruh bingkai.']
+                        ]
+                    },
+                    {
+                        title: 'Jenis Camera Shot: Sudut & Sudut Pandang', open: true, items: [
+                            ['eye-level shot', 'Eye level — Kamera sejajar mata subjek; tampilan netral dan natural.'],
+                            ['/highangle', 'High angle — Kamera di atas subjek memandang ke bawah; subjek tampak kecil atau rentan.'],
+                            ['/lowangle', 'Low angle — Kamera di bawah subjek memandang ke atas; subjek tampak kuat dan megah.'],
+                            ['/overhead', 'Bird\'s eye / overhead — Tegak lurus dari atas; memperlihatkan tata letak keseluruhan.'],
+                            ['/flatlaycamera', 'Flat lay — Produk di permukaan datar dibidik dari atas.'],
+                            ['/roll', 'Dutch angle — Bingkai dimiringkan; kesan tegang atau tidak stabil.'],
+                            ['/pov', 'POV — Pandangan orang pertama.'],
+                            ['over-the-shoulder shot', 'Over-the-shoulder — Diambil dari belakang bahu seseorang menghadap lawan bicara atau objek.'],
+                            ['two shot', 'Two shot — Dua subjek berada dalam satu bingkai.'],
+                            ['worm\'s eye view', 'Worm\'s eye view — Dari permukaan tanah mendongak ekstrem ke atas.'],
+                            ['/droneview', 'Aerial — Bidikan dari udara.']
+                        ]
+                    }
+                ]
+            };
+
+            const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+
+            const loadJson = (k, fb) => {
+                try {
+                    const raw = localStorage.getItem(k);
+                    return raw ? JSON.parse(raw) : fb;
+                } catch {
+                    return fb;
+                }
+            };
+
+            const saveJson = (k, v) => {
+                try {
+                    localStorage.setItem(k, JSON.stringify(v));
+                    return true;
+                } catch {
+                    return false;
+                }
+            };
+
+            // State
+            let characters = Array.isArray(loadJson(STORE.chars, [])) ? loadJson(STORE.chars, []) : [];
+            let selectedCharIds = new Set(Array.isArray(loadJson(STORE.selChars, [])) ? loadJson(STORE.selChars, []) : []);
+            let ctas = Array.isArray(loadJson(STORE.ctas, DEFAULT_CTAS)) ? loadJson(STORE.ctas, DEFAULT_CTAS) : DEFAULT_CTAS.map(x => ({ ...x }));
+            let history = Array.isArray(loadJson(STORE.hist, [])) ? loadJson(STORE.hist, []) : [];
+            let activeCmds = new Set(['/ugcproducthook', '/detailproductlook', '/indonesian']);
+            let currentTab = 'affiliate';
+            let duration = '15s';
+            let editingCharId = null;
+            let tempCharPhoto = '';
+            let productB64 = '';
+            let productMime = 'image/jpeg';
+
+            // Status helper
+            function setStatus(msg, type = 'ok') {
+                const box = $('statusBox');
+                const styles = {
+                    ok: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200',
+                    info: 'bg-indigo-500/15 border-indigo-500/30 text-indigo-200',
+                    err: 'bg-rose-500/15 border-rose-500/30 text-rose-200'
+                };
+                box.textContent = msg;
+                box.className = `px-3 py-2 rounded-lg text-xs border break-words ${styles[type] || styles.ok}`;
+                box.classList.remove('hidden');
+            }
+
+            // Clipboard helper with fallback
+            async function copyText(text, btn) {
+                const val = String(text || '');
+                if (!val) return;
+                try {
+                    if (navigator.clipboard && window.isSecureContext) {
+                        await navigator.clipboard.writeText(val);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = val;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        document.body.removeChild(ta);
+                    }
+                    if (btn) {
+                        const orig = btn.textContent;
+                        btn.textContent = 'Tersalin!';
+                        setTimeout(() => { btn.textContent = orig; }, 1400);
+                    }
+                } catch {
+                    setStatus('Gagal menyalin ke clipboard.', 'err');
+                }
+            }
+
+            // Model migration & API Key init
+            function migrateAndLoadConfig() {
+                $('apiKeyInput').value = localStorage.getItem(STORE.key) || '';
+                $('proxyUrlInput').value = localStorage.getItem(STORE.proxy) || '';
+
+                let savedModel = (localStorage.getItem(STORE.model) || '').trim();
+                const DEPRECATED_MODELS = new Set(['gemini-2.0-flash', 'gemini-2.5-flash']);
+                if (!savedModel || DEPRECATED_MODELS.has(savedModel) || !ACTIVE_MODELS.includes(savedModel)) {
+                    savedModel = DEFAULT_MODEL;
+                    localStorage.setItem(STORE.model, savedModel);
+                }
+                $('modelSelect').value = savedModel;
+            }
+
+            $('btnSaveKey').onclick = () => {
+                const key = $('apiKeyInput').value.trim();
+                const model = ACTIVE_MODELS.includes($('modelSelect').value) ? $('modelSelect').value : DEFAULT_MODEL;
+                const proxy = $('proxyUrlInput').value.trim().replace(/\/+$/, '');
+                localStorage.setItem(STORE.key, key);
+                localStorage.setItem(STORE.model, model);
+                localStorage.setItem(STORE.proxy, proxy);
+                setStatus('API Key, model & pengaturan proxy tersimpan.', 'ok');
+            };
+
+            // Master Character
+            function renderChars() {
+                const valid = new Set(characters.map(c => c.id));
+                selectedCharIds = new Set([...selectedCharIds].filter(id => valid.has(id)));
+                const active = characters.filter(c => selectedCharIds.has(c.id));
+
+                $('charBadge').textContent = `${active.length} dipilih`;
+                $('charChips').innerHTML = active.length
+                    ? active.map(c => `<span class="px-2 py-0.5 rounded-full bg-indigo-600/25 border border-indigo-500/40 text-indigo-200 text-[10px]">${esc(c.name)}</span>`).join('')
+                    : `<span class="text-slate-500">Mode faceless</span>`;
+
+                $('charList').innerHTML = characters.length
+                    ? characters.map(c => {
+                        const chk = selectedCharIds.has(c.id);
+                        const img = c.photo
+                            ? `<img src="${c.photo}" alt="${esc(c.name)}" class="w-11 h-11 rounded-lg object-cover border border-border shrink-0" />`
+                            : `<div class="w-11 h-11 rounded-lg bg-panel2 border border-border flex items-center justify-center text-[10px] text-slate-400 shrink-0">No Img</div>`;
+                        return `
+              <div data-char-card="${esc(c.id)}" class="p-2.5 rounded-xl border cursor-pointer transition ${chk ? 'bg-indigo-600/15 border-indigo-500' : 'bg-bg border-border hover:border-slate-600'}">
+                <div class="flex gap-2.5 items-center">
+                  <input type="checkbox" ${chk ? 'checked' : ''} data-char-chk="${esc(c.id)}" class="accent-indigo-500 cursor-pointer" />
+                  ${img}
+                  <div class="min-w-0 flex-1">
+                    <p class="text-xs font-semibold text-white truncate">${esc(c.name)}</p>
+                    <p class="text-[10px] text-slate-400 line-clamp-2">${esc(c.desc || '-')}</p>
+                  </div>
+                </div>
+                <div class="flex justify-end gap-3 mt-1.5 text-[10px]">
+                  <button type="button" data-char-edit="${esc(c.id)}" class="text-indigo-400 hover:underline">Edit</button>
+                  <button type="button" data-char-del="${esc(c.id)}" class="text-rose-400 hover:underline">Hapus</button>
+                </div>
+              </div>`;
+                    }).join('')
+                    : `<p class="text-xs text-slate-400 text-center py-4 border border-dashed border-border rounded-xl">Belum ada karakter.</p>`;
+            }
+
+            function toggleChar(id) {
+                selectedCharIds.has(id) ? selectedCharIds.delete(id) : selectedCharIds.add(id);
+                saveJson(STORE.selChars, [...selectedCharIds]);
+                renderChars();
+            }
+
+            function delChar(id) {
+                characters = characters.filter(c => c.id !== id);
+                selectedCharIds.delete(id);
+                saveJson(STORE.chars, characters);
+                saveJson(STORE.selChars, [...selectedCharIds]);
+                renderChars();
+            }
+
+            $('charList').addEventListener('click', e => {
+                const editBtn = e.target.closest('[data-char-edit]');
+                if (editBtn) { e.stopPropagation(); openCharModal(editBtn.dataset.charEdit); return; }
+                const delBtn = e.target.closest('[data-char-del]');
+                if (delBtn) { e.stopPropagation(); delChar(delBtn.dataset.charDel); return; }
+                const chk = e.target.closest('[data-char-chk]');
+                if (chk) { e.stopPropagation(); toggleChar(chk.dataset.charChk); return; }
+                const card = e.target.closest('[data-char-card]');
+                if (card) { toggleChar(card.dataset.charCard); }
+            });
+
+            $('btnAllChars').onclick = () => {
+                selectedCharIds = new Set(characters.map(c => c.id));
+                saveJson(STORE.selChars, [...selectedCharIds]);
+                renderChars();
+            };
+            $('btnClearChars').onclick = () => {
+                selectedCharIds.clear();
+                saveJson(STORE.selChars, []);
+                renderChars();
+            };
+
+            function compressDataUrl(src, max = 420, q = 0.75) {
+                return new Promise(res => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const s = Math.min(1, max / Math.max(img.width || 1, img.height || 1));
+                        const cv = document.createElement('canvas');
+                        cv.width = Math.max(1, Math.round(img.width * s));
+                        cv.height = Math.max(1, Math.round(img.height * s));
+                        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                        res(cv.toDataURL('image/jpeg', q));
+                    };
+                    img.onerror = () => res(src);
+                    img.src = src;
+                });
+            }
+
+            function syncCharPreview() {
+                if (tempCharPhoto) {
+                    $('charPhotoPreview').src = tempCharPhoto;
+                    $('charPhotoBox').classList.remove('hidden');
+                } else {
+                    $('charPhotoPreview').removeAttribute('src');
+                    $('charPhotoBox').classList.add('hidden');
+                }
+            }
+
+            function openCharModal(id) {
+                editingCharId = id;
+                const c = id ? characters.find(x => x.id === id) : null;
+                $('charModalTitle').textContent = id ? 'Edit Karakter' : 'Tambah Karakter';
+                $('charName').value = c?.name || '';
+                $('charDesc').value = c?.desc || '';
+                $('charPhotoInput').value = '';
+                $('charModalError').classList.add('hidden');
+                tempCharPhoto = c?.photo || '';
+                syncCharPreview();
+                $('charModal').classList.remove('hidden');
+                $('charName').focus();
+            }
+
+            $('btnAddChar').onclick = () => openCharModal(null);
+            $('btnCloseCharModal').onclick = $('btnCancelChar').onclick = () => $('charModal').classList.add('hidden');
+            $('btnRemoveCharPhoto').onclick = () => {
+                tempCharPhoto = '';
+                $('charPhotoInput').value = '';
+                syncCharPreview();
+            };
+            $('charPhotoInput').onchange = e => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = async () => {
+                    tempCharPhoto = await compressDataUrl(String(r.result), 420, 0.75);
+                    syncCharPreview();
+                };
+                r.readAsDataURL(f);
+            };
+            $('btnSaveChar').onclick = () => {
+                const name = $('charName').value.trim();
+                if (!name) {
+                    $('charModalError').textContent = 'Nama karakter wajib diisi.';
+                    $('charModalError').classList.remove('hidden');
+                    $('charName').focus();
+                    return;
+                }
+                const desc = $('charDesc').value.trim();
+                if (editingCharId) {
+                    characters = characters.map(c => c.id === editingCharId ? { ...c, name, desc, photo: tempCharPhoto } : c);
+                    selectedCharIds.add(editingCharId);
+                } else {
+                    const nc = { id: 'c_' + Date.now(), name, desc, photo: tempCharPhoto };
+                    characters.unshift(nc);
+                    selectedCharIds.add(nc.id);
+                }
+                if (!saveJson(STORE.chars, characters)) {
+                    setStatus('Penyimpanan localStorage penuh — coba gunakan foto karakter yang lebih kecil.', 'err');
+                }
+                saveJson(STORE.selChars, [...selectedCharIds]);
+                renderChars();
+                $('charModal').classList.add('hidden');
+            };
+
+            // CTA CRUD
+            function renderCtas() {
+                $('ctaCount').textContent = ctas.filter(x => x.checked).length;
+                $('ctaList').innerHTML = ctas.map(x => `
+          <div class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] ${x.checked ? 'bg-emerald-600/20 border-emerald-500 text-emerald-200' : 'bg-panel border-border'}">
+            <label class="inline-flex items-center gap-1 cursor-pointer">
+              <input type="checkbox" ${x.checked ? 'checked' : ''} data-cta-chk="${esc(x.id)}" class="accent-emerald-500" />
+              <span>${esc(x.text)}</span>
+            </label>
+            <button type="button" data-cta-edit="${esc(x.id)}" class="text-slate-400 hover:text-indigo-300" title="Edit CTA">✎</button>
+            <button type="button" data-cta-del="${esc(x.id)}" class="text-slate-400 hover:text-rose-400" title="Hapus CTA">×</button>
+          </div>`).join('');
+            }
+
+            $('ctaList').addEventListener('change', e => {
+                const chk = e.target.closest('[data-cta-chk]');
+                if (!chk) return;
+                const id = chk.dataset.ctaChk;
+                ctas = ctas.map(x => x.id === id ? { ...x, checked: chk.checked } : x);
+                saveJson(STORE.ctas, ctas);
+                renderCtas();
+            });
+
+            $('ctaList').addEventListener('click', e => {
+                const editBtn = e.target.closest('[data-cta-edit]');
+                if (editBtn) {
+                    const it = ctas.find(x => x.id === editBtn.dataset.ctaEdit);
+                    if (!it) return;
+                    const v = prompt('Edit CTA:', it.text);
+                    if (v && v.trim()) {
+                        it.text = v.trim();
+                        saveJson(STORE.ctas, ctas);
+                        renderCtas();
+                    }
+                    return;
+                }
+                const delBtn = e.target.closest('[data-cta-del]');
+                if (delBtn) {
+                    ctas = ctas.filter(x => x.id !== delBtn.dataset.ctaDel);
+                    saveJson(STORE.ctas, ctas);
+                    renderCtas();
+                }
+            });
+
+            const addCta = () => {
+                const v = $('newCtaInput').value.trim();
+                if (!v) return;
+                const ex = ctas.find(x => x.text.toLowerCase() === v.toLowerCase());
+                if (ex) ex.checked = true;
+                else ctas.push({ id: String(Date.now()), text: v, checked: true });
+                $('newCtaInput').value = '';
+                saveJson(STORE.ctas, ctas);
+                renderCtas();
+            };
+            $('btnAddCta').onclick = addCta;
+            $('newCtaInput').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); addCta(); } };
+            $('btnResetCta').onclick = () => {
+                ctas = DEFAULT_CTAS.map(x => ({ ...x }));
+                saveJson(STORE.ctas, ctas);
+                renderCtas();
+            };
+
+            // Product upload (click + drag & drop)
+            function handleProductFile(f) {
+                if (!f || !f.type.startsWith('image/')) return;
+                const r = new FileReader();
+                r.onload = async () => {
+                    const compressed = await compressDataUrl(String(r.result), 1024, 0.85);
+                    productMime = 'image/jpeg';
+                    $('productImg').src = compressed;
+                    $('productNameFile').textContent = f.name;
+                    productB64 = String(compressed).split(',')[1] || '';
+                    $('productEmpty').classList.add('hidden');
+                    $('productPreview').classList.remove('hidden');
+                };
+                r.readAsDataURL(f);
+            }
+
+            $('productDropzone').onclick = e => {
+                if (e.target.id !== 'btnRemoveProduct') $('productFile').click();
+            };
+            $('productDropzone').ondragover = e => {
+                e.preventDefault();
+                $('productDropzone').classList.add('border-indigo-500');
+            };
+            $('productDropzone').ondragleave = () => {
+                $('productDropzone').classList.remove('border-indigo-500');
+            };
+            $('productDropzone').ondrop = e => {
+                e.preventDefault();
+                $('productDropzone').classList.remove('border-indigo-500');
+                handleProductFile(e.dataTransfer?.files?.[0]);
+            };
+            $('productFile').onchange = e => handleProductFile(e.target.files?.[0]);
+            $('btnRemoveProduct').onclick = e => {
+                e.stopPropagation();
+                productB64 = '';
+                $('productFile').value = '';
+                $('productImg').removeAttribute('src');
+                $('productEmpty').classList.remove('hidden');
+                $('productPreview').classList.add('hidden');
+            };
+
+            document.querySelectorAll('.dur-btn').forEach(b => b.onclick = () => {
+                duration = b.dataset.dur;
+                document.querySelectorAll('.dur-btn').forEach(x => {
+                    x.className = `dur-btn py-2 rounded-lg text-xs font-semibold border transition ${x.dataset.dur === duration
+                        ? 'border-indigo-500 bg-indigo-600/25 text-indigo-200'
+                        : 'border-border bg-bg text-slate-400'
+                        }`;
+                });
+            });
+
+            // Commands
+            function updateTabCounts() {
+                const countTab = tab => (COMMANDS[tab] || []).reduce((sum, g) => sum + g.items.length, 0);
+                $('tabCountAffiliate').textContent = `(${countTab('affiliate') + COMBO_PRESETS.length})`;
+                $('tabCountToolkit').textContent = `(${countTab('toolkit')})`;
+                $('tabCountCamera').textContent = `(${countTab('camera')})`;
+            }
+
+            function renderCmds() {
+                updateTabCounts();
+                $('cmdCount').textContent = activeCmds.size;
+                $('cmdChips').innerHTML = activeCmds.size
+                    ? [...activeCmds].map(c =>
+                        `<button type="button" data-cmd-chip="${esc(c)}" class="px-2 py-0.5 rounded-full text-[11px] bg-indigo-600/25 border border-indigo-500/40 text-indigo-200 hover:bg-indigo-600/40">${esc(c)} ×</button>`
+                    ).join('')
+                    : `<span class="text-[11px] text-slate-500">Belum ada command aktif — pilih di bawah atau gunakan Combo Siap Pakai.</span>`;
+
+                const q = $('cmdSearch').value.trim().toLowerCase();
+                const blocks = [];
+
+                // Combo Siap Pakai (Bagian 1)
+                if (currentTab === 'affiliate') {
+                    const matchedCombos = COMBO_PRESETS.filter(cb =>
+                        !q || `${cb.name} ${cb.cmds.join(' ')} ${cb.desc}`.toLowerCase().includes(q)
+                    );
+                    if (matchedCombos.length) {
+                        blocks.push(`
+            <details class="cmd-acc bg-bg border border-border rounded-xl overflow-hidden" ${q ? 'open' : ''}>
+              <summary class="px-3 py-2 bg-panel2 text-xs font-semibold text-emerald-300 flex items-center justify-between">
+                <span>⚡ Combo Siap Pakai (1-Klik)</span>
+                <span class="text-[10px] text-slate-400 font-normal">${matchedCombos.length} paket</span>
+              </summary>
+              <div class="divide-y divide-border/60">
+                ${matchedCombos.map(cb => `
+                  <div data-combo-id="${esc(cb.id)}" class="px-3 py-2.5 cursor-pointer hover:bg-panel2/60 transition space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-semibold text-white">${esc(cb.name)}</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-semibold shrink-0">Terapkan</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                      ${cb.cmds.map(c => `<span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-panel2 text-indigo-300">${esc(c)}</span>`).join('')}
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-relaxed">${esc(cb.desc)}</p>
+                  </div>`).join('')}
+              </div>
+            </details>`);
+                    }
+                }
+
+                (COMMANDS[currentTab] || []).forEach(g => {
+                    const items = g.items.filter(([c, d]) => !q || `${c} ${d}`.toLowerCase().includes(q));
+                    if (!items.length) return;
+                    const shouldOpen = q.length > 0 || g.open;
+                    blocks.push(`
+            <details class="cmd-acc bg-bg border border-border rounded-xl overflow-hidden" ${shouldOpen ? 'open' : ''}>
+              <summary class="px-3 py-2 bg-panel2 text-xs font-semibold text-white flex items-center justify-between">
+                <span>${esc(g.title)}</span>
+                <span class="text-[10px] text-slate-400 font-normal">${items.length}</span>
+              </summary>
+              <div class="divide-y divide-border/60">
+                ${items.map(([c, d, focusId]) => {
+                        const isActive = activeCmds.has(c);
+                        return `
+                  <div data-cmd-item="${esc(c)}" ${focusId ? `data-cmd-focus="${esc(focusId)}"` : ''} class="px-3 py-2 cursor-pointer transition space-y-0.5 ${isActive ? 'bg-indigo-600/20' : 'hover:bg-panel2/60'}">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-mono text-[11px] font-semibold ${isActive ? 'text-emerald-300' : 'text-indigo-300'}">${esc(c)}</span>
+                      ${focusId
+                                ? `<span class="text-[10px] text-amber-300">Isi di atas ↑</span>`
+                                : isActive
+                                    ? `<span class="text-[10px] text-emerald-300 font-semibold">✓ Aktif</span>`
+                                    : `<span class="text-[10px] text-slate-500">+ Tambah</span>`}
+                    </div>
+                    <p class="text-[11px] text-slate-400 leading-snug">${esc(d)}</p>
+                  </div>`;
+                    }).join('')}
+              </div>
+            </details>`);
+                });
+
+                $('cmdContainer').innerHTML = blocks.length
+                    ? blocks.join('')
+                    : `<p class="text-xs text-slate-400 text-center py-6 border border-dashed border-border rounded-xl">Tidak ada command yang cocok dengan "${esc(q)}".</p>`;
+            }
+
+            function toggleCmd(c, focusId) {
+                if (focusId && $(focusId)) {
+                    $(focusId).focus();
+                    $(focusId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    setStatus(`Silakan isi kolom ${c.replace(':...', '')} di atas.`, 'info');
+                    return;
+                }
+                activeCmds.has(c) ? activeCmds.delete(c) : activeCmds.add(c);
+                renderCmds();
+            }
+
+            function applyCombo(id) {
+                const cb = COMBO_PRESETS.find(x => x.id === id);
+                if (!cb) return;
+                activeCmds = new Set(cb.cmds);
+                if (cb.presetBg && !$('paramBg').value.trim()) {
+                    $('paramBg').value = cb.presetBg;
+                }
+                renderCmds();
+                setStatus(`${cb.name} diterapkan (${cb.cmds.join(' ')}).`, 'ok');
+                if (cb.focusField && $(cb.focusField)) {
+                    $(cb.focusField).focus();
+                }
+            }
+
+            $('cmdChips').addEventListener('click', e => {
+                const chip = e.target.closest('[data-cmd-chip]');
+                if (chip) toggleCmd(chip.dataset.cmdChip);
+            });
+            $('cmdContainer').addEventListener('click', e => {
+                const combo = e.target.closest('[data-combo-id]');
+                if (combo) { applyCombo(combo.dataset.comboId); return; }
+                const item = e.target.closest('[data-cmd-item]');
+                if (item) toggleCmd(item.dataset.cmdItem, item.dataset.cmdFocus);
+            });
+
+            document.querySelectorAll('.cmd-tab').forEach(t => t.onclick = () => {
+                currentTab = t.dataset.tab;
+                document.querySelectorAll('.cmd-tab').forEach(x => {
+                    x.className = `cmd-tab py-1.5 px-1 rounded-lg text-[11px] font-semibold transition ${x.dataset.tab === currentTab ? 'bg-indigo-600 text-white' : 'text-slate-400'
+                        }`;
+                });
+                renderCmds();
+            });
+            $('cmdSearch').oninput = renderCmds;
+            $('btnResetCmd').onclick = () => { activeCmds.clear(); renderCmds(); };
+
+            // Gemini API
+            function parseJson(raw) {
+                const clean = String(raw || '').replace(/```json\s*|```/gi, '').trim();
+                if (!clean) return null;
+                try { return JSON.parse(clean); } catch { }
+                const m = clean.match(/\{[\s\S]*\}/);
+                if (!m) return null;
+                try { return JSON.parse(m[0]); } catch { return null; }
+            }
+
+            function buildPayload(ver, parts) {
+                const generationConfig = { temperature: 0.9 };
+                // responseMimeType only reliably supported on v1beta
+                if (ver === 'v1beta') {
+                    generationConfig.responseMimeType = 'application/json';
+                }
+                return JSON.stringify({
+                    contents: [{ role: 'user', parts }],
+                    generationConfig
+                });
+            }
+
+            async function discoverAvailableModel(baseUrl, key) {
+                for (const ver of ['v1beta', 'v1']) {
+                    const url = `${baseUrl}/${ver}/models`;
+                    try {
+                        let res = await fetch(url, { headers: { 'x-goog-api-key': key } });
+                        if (res.status === 400 || res.status === 401 || res.status === 403) {
+                            res = await fetch(`${url}?key=${encodeURIComponent(key)}`);
+                        }
+                        if (!res.ok) continue;
+                        const data = await res.json();
+                        const candidates = (data?.models || [])
+                            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                            .map(m => String(m.name || '').replace(/^models\//, ''))
+                            .filter(n => n.startsWith('gemini'));
+                        if (!candidates.length) continue;
+                        const preferred = candidates.find(n => n.includes('3.5-flash-lite'))
+                            || candidates.find(n => n.includes('flash-lite'))
+                            || candidates.find(n => n.includes('flash'))
+                            || candidates[0];
+                        return { model: preferred, version: ver };
+                    } catch { }
+                }
+                return null;
+            }
+
+            async function tryGenerate(baseUrl, ver, m, key, body) {
+                const url = `${baseUrl}/${ver}/models/${encodeURIComponent(m)}:generateContent`;
+                let res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                    body
+                });
+                if (res.status === 400 || res.status === 401 || res.status === 403) {
+                    res = await fetch(`${url}?key=${encodeURIComponent(key)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body
+                    });
+                }
+                return res;
+            }
+
+            async function callGemini(promptText) {
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                if (!key) return null;
+
+                const baseUrl = (($('proxyUrlInput').value || localStorage.getItem(STORE.proxy) || '').trim().replace(/\/+$/, '')) || DEFAULT_API_BASE;
+                const parts = [{ text: promptText }];
+                if (productB64) {
+                    parts.push({ inlineData: { mimeType: productMime, data: productB64 } });
+                }
+
+                const primaryModel = ACTIVE_MODELS.includes($('modelSelect').value) ? $('modelSelect').value : DEFAULT_MODEL;
+                const models = [...new Set([primaryModel, ...ACTIVE_MODELS])];
+
+                let firstErr = '';
+                let lastErr = '';
+                const RETRYABLE_STATUSES = new Set([404, 429, 500, 502, 503, 504]);
+
+                for (const ver of ['v1beta', 'v1']) {
+                    const body = buildPayload(ver, parts);
+                    for (const m of models) {
+                        try {
+                            const res = await tryGenerate(baseUrl, ver, m, key, body);
+
+                            if (res.ok) {
+                                const d = await res.json();
+                                const text = d?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                                const parsed = parseJson(text);
+                                if (!parsed) {
+                                    throw new Error(`Respons Gemini (${ver}/${m}) bukan JSON valid.`);
+                                }
+                                if (ACTIVE_MODELS.includes(m) && $('modelSelect').value !== m) {
+                                    $('modelSelect').value = m;
+                                    localStorage.setItem(STORE.model, m);
+                                }
+                                return { data: parsed, model: m, version: ver };
+                            }
+
+                            const txt = await res.text().catch(() => '');
+                            let detail = txt.slice(0, 180);
+                            try {
+                                const errObj = JSON.parse(txt);
+                                if (errObj?.error?.message) detail = errObj.error.message;
+                            } catch { }
+
+                            const errMsg = `HTTP ${res.status} (${ver}/${m}): ${detail}`;
+                            if (!firstErr) firstErr = errMsg;
+                            lastErr = errMsg;
+
+                            // Stop immediately on permanent client/auth errors (400/401/403),
+                            // but fall back to other models on 404 / 429 / 5xx (high demand)
+                            if (!RETRYABLE_STATUSES.has(res.status)) {
+                                throw new Error(firstErr);
+                            }
+                        } catch (err) {
+                            const msg = err?.message || 'Network / CORS error';
+                            if (!firstErr) firstErr = msg;
+                            lastErr = msg;
+                            if (err instanceof TypeError) {
+                                throw new Error(`Gagal terhubung (${ver}/${m}): ${msg}. Jika menggunakan key AQ... atau file://, gunakan Proxy URL (Cloudflare Worker).`);
+                            }
+                            if (!/^HTTP (404|429|500|502|503|504)\b/.test(msg)) {
+                                throw new Error(firstErr);
+                            }
+                        }
+                    }
+                }
+
+                // Auto-discover available model from /models if all hardcoded models returned 404
+                const discovered = await discoverAvailableModel(baseUrl, key);
+                if (discovered) {
+                    const body = buildPayload(discovered.version, parts);
+                    const res = await tryGenerate(baseUrl, discovered.version, discovered.model, key, body);
+                    if (res.ok) {
+                        const d = await res.json();
+                        const parsed = parseJson(d?.candidates?.[0]?.content?.parts?.[0]?.text || '');
+                        if (parsed) {
+                            if (![...$('modelSelect').options].some(o => o.value === discovered.model)) {
+                                const opt = document.createElement('option');
+                                opt.value = discovered.model;
+                                opt.textContent = discovered.model;
+                                $('modelSelect').appendChild(opt);
+                            }
+                            $('modelSelect').value = discovered.model;
+                            localStorage.setItem(STORE.model, discovered.model);
+                            return { data: parsed, model: discovered.model, version: discovered.version };
+                        }
+                    }
+                }
+
+                throw new Error(firstErr || lastErr || 'Semua endpoint Gemini gagal.');
+            }
+
+            $('btnTestKey').onclick = async () => {
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                if (!key) {
+                    setStatus('Isi API Key Gemini terlebih dahulu.', 'err');
+                    return;
+                }
+                setStatus('Menguji koneksi ke Gemini API...', 'info');
+                try {
+                    const res = await callGemini('Balas JSON persis: {"ok":true,"status":"connected"}');
+                    if (res?.data?.ok) {
+                        setStatus(`Koneksi berhasil! (${res.version}/${res.model})`, 'ok');
+                    } else {
+                        setStatus('Terhubung, tetapi format respons tidak sesuai.', 'err');
+                    }
+                } catch (e) {
+                    setStatus(`Koneksi gagal: ${e.message}`, 'err');
+                }
+            };
+
+            $('btnGeminiRec').onclick = async () => {
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                if (!key) {
+                    setStatus('API Key belum diisi — isi API Key Gemini untuk rekomendasi AI.', 'err');
+                    return;
+                }
+                const name = $('prodName').value.trim() || 'produk';
+                const ben = $('prodBenefit').value.trim() || '';
+                setStatus('Meminta rekomendasi command dari Gemini...', 'info');
+                try {
+                    const res = await callGemini(`Pilih 3-5 command terbaik untuk "${name}" (${ben}) dari: /ugcproducthook,/unboxing,/detailproductlook,/familylook,/sarimbitcheck,/modestootd,/bodyfit,/tryon,/softsell,/indonesian,/povhandproduct,/closeup. Balas JSON: {"commands":["/..."]}`);
+                    if (Array.isArray(res?.data?.commands) && res.data.commands.length) {
+                        activeCmds = new Set(res.data.commands.map(x => String(x).trim()).filter(Boolean));
+                        renderCmds();
+                        setStatus(`Rekomendasi Gemini diterapkan (${res.version}/${res.model}).`, 'ok');
+                    } else {
+                        setStatus('Gemini tidak mengembalikan daftar command.', 'err');
+                    }
+                } catch (e) {
+                    setStatus(`Rekomendasi Gemini gagal: ${e.message}`, 'err');
+                }
+            };
+
+            function sanitizeSlop(text) {
+                const slopPatterns = [
+                    /\bhalo\s+guys[!,.]*/gi,
+                    /\bwajib\s+punya[!,.]*/gi,
+                    /\bjangan\s+sampai\s+kehabisan[!,.]*/gi,
+                    /\bbikin\s+nyesel\s+kalau\s+(nggak|gak|tidak)\s+beli[!,.]*/gi,
+                    /\bsumpah\s+ini\s+bagus\s+banget[!,.]*/gi,
+                    /\bgak\s+nyangka\s+sebagus\s+ini[!,.]*/gi,
+                    /\bcheck\s*out\s+sekarang\s+juga[!,.]*/gi,
+                    /\bburuan\s+diorder[!,.]*/gi
+                ];
+                let out = String(text || '');
+                for (const rx of slopPatterns) {
+                    out = out.replace(rx, '');
+                }
+                return out.replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+            }
+
+            function loadGuardrails() {
+                const g = loadJson(STORE.guardrails, { antiSlop: true, noWeirdMotion: true, sequentialDialog: true });
+                $('chkAntiSlop').checked = g.antiSlop !== false;
+                $('chkNoWeirdMotion').checked = g.noWeirdMotion !== false;
+                $('chkSequentialDialog').checked = g.sequentialDialog !== false;
+            }
+
+            function saveGuardrails() {
+                saveJson(STORE.guardrails, {
+                    antiSlop: $('chkAntiSlop').checked,
+                    noWeirdMotion: $('chkNoWeirdMotion').checked,
+                    sequentialDialog: $('chkSequentialDialog').checked
+                });
+            }
+
+            ['chkAntiSlop', 'chkNoWeirdMotion', 'chkSequentialDialog'].forEach(id => {
+                $(id).addEventListener('change', saveGuardrails);
+            });
+
+            $('btnGenerate').onclick = async () => {
+                const chars = characters.filter(c => selectedCharIds.has(c.id));
+                const name = $('prodName').value.trim() || 'produk ini';
+                const ben = $('prodBenefit').value.trim() || 'bahan dan fungsi rapi';
+                const plat = $('platform').value;
+                const ctaText = ctas.filter(x => x.checked).map(x => x.text).join(' atau ');
+                const customDlg = $('paramDialog').value.trim();
+                const isNoDialog = activeCmds.has('/nodialog');
+
+                const useAntiSlop = $('chkAntiSlop').checked;
+                const useNoWeirdMotion = $('chkNoWeirdMotion').checked;
+                const useSequentialDialog = $('chkSequentialDialog').checked;
+                const isMultiChar = chars.length > 1;
+
+                const tags = [...activeCmds];
+                if ($('paramBg').value.trim()) tags.push(`/background:${$('paramBg').value.trim()}`);
+                if ($('paramEnv').value.trim()) tags.push(`/environment:${$('paramEnv').value.trim()}`);
+                if (customDlg) tags.push(`/dialog:${customDlg}`);
+                if (!chars.length && !tags.includes('/faceless')) tags.push('/faceless');
+
+                let dialog = customDlg || '';
+                let caption = '';
+                let usedAi = false;
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+
+                if (key) {
+                    setStatus('Menghubungi Gemini untuk dialog & caption...', 'info');
+                    try {
+                        const castInfo = chars.length
+                            ? chars.map(c => c.desc ? `${c.name} (${c.desc})` : c.name).join(', ')
+                            : 'faceless (tanpa wajah)';
+
+                        const rules = [];
+                        if (useAntiSlop) {
+                            rules.push('ANTI-AI SLOP: DILARANG keras memakai kata klise affiliate seperti "Halo guys", "Wajib punya", "Jangan sampai kehabisan", "Bikin nyesel", "Sumpah bagus banget", "Check out sekarang", atau spam emoji. Gunakan bahasa Indonesia kasual yang jujur, spesifik ke detail fisik/fungsi produk.');
+                        }
+                        if (useNoWeirdMotion) {
+                            rules.push('FISIKA WAJAR: Jika ada arahan aksi, pastikan gerakan manusia & benda masuk akal, stabil, dan realistis.');
+                        }
+                        if (isMultiChar && useSequentialDialog) {
+                            rules.push(`DIALOG BERGILIRAN (>1 KARAKTER): Terdapat ${chars.length} karakter (${chars.map(c => c.name).join(', ')}). Wajib buat dialog bergantian satu per satu dengan format "[Nama]: kalimat singkat" (maksimal 1 kalimat pendek per giliran agar muat ${duration}). DILARANG berbicara bersamaan atau serempak.`);
+                        }
+
+                        const res = await callGemini(
+                            `Buat dialog & caption affiliate Indonesia untuk "${name}" (${ben}) di ${plat}, durasi ${duration}, cast: ${castInfo}, CTA: ${ctaText || 'cek detail'}.\n${rules.join('\n')}\nBalas JSON persis: {"dialog":"...","caption":"..."}`
+                        );
+                        if (res?.data?.dialog && !customDlg) dialog = String(res.data.dialog).trim();
+                        if (res?.data?.caption) caption = String(res.data.caption).trim();
+                        usedAi = true;
+                        setStatus(`Berhasil dibuat dengan Gemini (${res.version}/${res.model}).`, 'ok');
+                    } catch (e) {
+                        setStatus(`Fallback lokal aktif (${e.message}).`, 'err');
+                    }
+                } else {
+                    setStatus('Mode lokal (tanpa API Key) — Prompt, Dialog & Caption dibuat.', 'info');
+                }
+
+                if (!dialog) {
+                    if (isNoDialog) {
+                        dialog = '(Tanpa dialog — fokus visual & teks layar)';
+                    } else if (isMultiChar && useSequentialDialog) {
+                        const c1 = chars[0].name;
+                        const c2 = chars[1].name;
+                        dialog = `[${c1}]: "Lihat detail ${name} ini, bagian ${ben}-nya rapi banget."\n[${c2}]: "Iya, nyaman dipakai seharian.${ctaText ? ` Tinggal ${ctaText}.` : ''}"`;
+                    } else {
+                        dialog = `Cek ${name}, fokus di ${ben}.${ctaText ? ` Tinggal ${ctaText}.` : ''}`;
+                    }
+                }
+                if (!caption) {
+                    caption = `${name} menonjol di ${ben} — lebih jelas dilihat langsung di ${plat}.\n\n${ctaText ? `Kalau sesuai, ${ctaText}.` : 'Cek detail produknya.'}\n\n#affiliate #reviewproduk #detailproduk`;
+                }
+
+                if (useAntiSlop && !customDlg) {
+                    dialog = sanitizeSlop(dialog) || dialog;
+                    caption = sanitizeSlop(caption) || caption;
+                }
+
+                const castLine = chars.length
+                    ? `Cast: ${chars.map(c => c.desc ? `${c.name} (${c.desc})` : c.name).join('; ')}.`
+                    : 'Cast: Faceless (hands-only / product focus).';
+
+                const visualGuardrails = [];
+                if (useAntiSlop) {
+                    visualGuardrails.push('Style: Raw authentic smartphone UGC look, natural skin texture, realistic indoor lighting, zero plastic AI sheen, no warped text or logos.');
+                }
+                if (useNoWeirdMotion) {
+                    visualGuardrails.push('Physics & Motion: Natural human anatomy, normal 5-finger hands gripping product steadily, realistic gravity and fabric drape, slow deliberate movement only. NO teleporting, NO floating/clipping objects, NO impossible limb/joint bends, NO morphing.');
+                }
+                if (isMultiChar && useSequentialDialog && !isNoDialog) {
+                    visualGuardrails.push(`Turn-Taking Dialogue Rule: Characters MUST speak strictly one at a time in clear sequential turns (${chars.map(c => c.name).join(' -> ')}). NO overlapping speech, NO simultaneous talking, NO chorus voices; non-speaking character listens or reacts silently.`);
+                }
+
+                const prompt = [
+                    tags.join(' '),
+                    `Vertical 9:16 (${duration}), ${name} (${ben}).`,
+                    castLine,
+                    ...visualGuardrails,
+                    isNoDialog && !customDlg ? 'No spoken dialogue.' : `Exact spoken dialogue:\n${dialog}`
+                ].filter(Boolean).join('\n');
+
+                $('outPrompt').value = prompt;
+                $('outVO').value = dialog;
+                $('outCaption').value = caption;
+
+                history.unshift({
+                    id: 'h_' + Date.now(),
+                    time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+                    name,
+                    platform: plat,
+                    duration,
+                    prompt,
+                    vo: dialog,
+                    caption,
+                    source: usedAi ? 'Gemini' : 'Lokal'
+                });
+                history = history.slice(0, 30);
+                saveJson(STORE.hist, history);
+                $('historyCount').textContent = history.length;
+            };
+
+            // Copy buttons
+            document.querySelectorAll('.copy-btn').forEach(b => {
+                b.onclick = () => copyText($(b.dataset.copy).value || '', b);
+            });
+            $('btnCopyAll').onclick = () => {
+                const all = `PROMPT:\n${$('outPrompt').value}\n\nDIALOG:\n${$('outVO').value}\n\nCAPTION:\n${$('outCaption').value}`;
+                copyText(all, $('btnCopyAll'));
+            };
+
+            // History modal
+            function renderHistory() {
+                $('historyCount').textContent = history.length;
+                $('historyList').innerHTML = history.length
+                    ? history.map(h => `
+            <div class="p-3 rounded-xl bg-bg border border-border space-y-1.5">
+              <div class="flex justify-between items-center gap-2 font-semibold">
+                <span class="text-white truncate">${esc(h.name)} <span class="text-[10px] font-normal text-slate-400">(${esc(h.duration || '15s')} • ${esc(h.source || 'Studio')})</span></span>
+                <span class="text-slate-400 shrink-0">${esc(h.time)}</span>
+              </div>
+              <p class="text-slate-400 line-clamp-2">${esc(h.prompt)}</p>
+              <div class="flex justify-end gap-3 pt-1 text-[11px]">
+                <button type="button" data-hist-load="${esc(h.id || '')}" class="text-indigo-400 hover:underline">Muat ke Studio</button>
+              </div>
+            </div>`).join('')
+                    : '<p class="text-slate-400 text-center py-4">Belum ada riwayat.</p>';
+            }
+
+            $('historyList').addEventListener('click', e => {
+                const btn = e.target.closest('[data-hist-load]');
+                if (!btn) return;
+                const item = history.find(h => h.id === btn.dataset.histLoad);
+                if (!item) return;
+                $('outPrompt').value = item.prompt || '';
+                $('outVO').value = item.vo || '';
+                $('outCaption').value = item.caption || '';
+                $('historyModal').classList.add('hidden');
+                setStatus(`Riwayat "${item.name}" dimuat ke Studio.`, 'info');
+            });
+
+            $('btnOpenHistory').onclick = () => {
+                renderHistory();
+                $('historyModal').classList.remove('hidden');
+            };
+            $('btnCloseHistory').onclick = () => $('historyModal').classList.add('hidden');
+            $('btnClearHistory').onclick = () => {
+                history = [];
+                saveJson(STORE.hist, history);
+                $('historyCount').textContent = 0;
+                $('historyModal').classList.add('hidden');
+            };
+
+            // Export / Import Backup (pindah data antar PC & HP)
+            $('btnExportBackup').onclick = () => {
+                const payload = {
+                    version: 1,
+                    exportedAt: new Date().toISOString(),
+                    characters,
+                    selectedCharIds: [...selectedCharIds],
+                    ctas,
+                    history
+                };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `flowaffiliate-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+                setStatus('Backup JSON berhasil diunduh (aman untuk pindah ke PC/HP lain).', 'ok');
+            };
+
+            $('btnImportBackup').onclick = () => $('importBackupFile').click();
+            $('importBackupFile').onchange = e => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => {
+                    try {
+                        const data = JSON.parse(String(r.result || ''));
+                        if (Array.isArray(data.characters)) characters = data.characters;
+                        if (Array.isArray(data.selectedCharIds)) selectedCharIds = new Set(data.selectedCharIds);
+                        if (Array.isArray(data.ctas)) ctas = data.ctas;
+                        if (Array.isArray(data.history)) history = data.history;
+                        saveJson(STORE.chars, characters);
+                        saveJson(STORE.selChars, [...selectedCharIds]);
+                        saveJson(STORE.ctas, ctas);
+                        saveJson(STORE.hist, history);
+                        renderChars();
+                        renderCtas();
+                        $('historyCount').textContent = history.length;
+                        setStatus('Data backup berhasil diimpor!', 'ok');
+                    } catch {
+                        setStatus('File backup JSON tidak valid.', 'err');
+                    }
+                    $('importBackupFile').value = '';
+                };
+                r.readAsText(f);
+            };
+
+            // PWA Install Prompt & Service Worker
+            let deferredInstallPrompt = null;
+            window.addEventListener('beforeinstallprompt', e => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                $('btnInstallApp').classList.remove('hidden');
+            });
+            $('btnInstallApp').onclick = async () => {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                await deferredInstallPrompt.userChoice;
+                deferredInstallPrompt = null;
+                $('btnInstallApp').classList.add('hidden');
+            };
+            if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('./sw.js').catch(() => { });
+                });
+            }
+
+            // Init
+            migrateAndLoadConfig();
+            loadGuardrails();
+            renderChars();
+            renderCtas();
+            renderCmds();
+            $('historyCount').textContent = history.length;
+        })();
+    </script>
+</body>
+
+</html>
