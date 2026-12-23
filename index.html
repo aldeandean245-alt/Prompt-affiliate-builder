@@ -277,6 +277,72 @@
                     class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-emerald-500 hover:opacity-95 text-white font-bold text-sm transition shadow-lg shadow-indigo-500/20">
                     Generate Prompt, Dialog &amp; Caption
                 </button>
+
+                <!-- GENERATE FOTO AI -->
+                <div class="p-3 rounded-xl bg-bg/80 border border-border space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold text-white">Generate Foto AI</span>
+                        <span class="text-[10px] text-slate-400">Referensi produk &amp; karakter otomatis ikut</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <select id="photoRatio"
+                            class="px-2.5 py-1.5 rounded-lg bg-panel border border-border text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="9:16" selected>9:16 (Story / Reels)</option>
+                            <option value="1:1">1:1 (Feed / Katalog)</option>
+                            <option value="4:5">4:5 (IG Portrait)</option>
+                            <option value="16:9">16:9 (Landscape)</option>
+                        </select>
+                        <select id="photoStyle"
+                            class="px-2.5 py-1.5 rounded-lg bg-panel border border-border text-xs text-white focus:outline-none focus:border-amber-500">
+                            <option value="Studio Komersial" selected>Studio Komersial</option>
+                            <option value="UGC Natural Rumah">UGC Natural Rumah</option>
+                            <option value="Flat Lay Estetik">Flat Lay Estetik</option>
+                            <option value="Outdoor Golden Hour">Outdoor Golden Hour</option>
+                            <option value="Editorial Mewah">Editorial Mewah</option>
+                            <option value="Character Blueprint Sheet">Character Blueprint Sheet</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="btnGeneratePhoto" type="button"
+                            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-rose-500 hover:opacity-95 text-white font-bold text-xs transition shadow-lg shadow-amber-500/15">
+                            Generate Foto AI &amp; Prompt
+                        </button>
+                        <button id="btnGenerateBlueprint" type="button"
+                            class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:opacity-95 text-white font-bold text-xs transition shadow-lg shadow-cyan-500/15">
+                            Generate Blueprint Karakter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- REKOMENDASI LAINNYA -->
+                <div class="p-3 rounded-xl bg-bg/80 border border-border space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-semibold text-white">Rekomendasi Lainnya</span>
+                        <div class="flex gap-1.5">
+                            <button id="btnRecIdeas" type="button"
+                                class="px-2 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/40 text-[10px] font-semibold text-indigo-200 transition">
+                                3 Ide Hook &amp; Angle
+                            </button>
+                            <button id="btnRecPlatform" type="button"
+                                class="px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-[10px] font-semibold text-emerald-200 transition">
+                                Jam &amp; Tagar Platform
+                            </button>
+                        </div>
+                    </div>
+                    <div id="anglePresets" class="flex flex-wrap gap-1.5">
+                        <button type="button" data-angle="problem"
+                            class="px-2 py-1 rounded-lg bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-200 transition">Problem → Solusi</button>
+                        <button type="button" data-angle="honest"
+                            class="px-2 py-1 rounded-lg bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-200 transition">Review Jujur</button>
+                        <button type="button" data-angle="beforeafter"
+                            class="px-2 py-1 rounded-lg bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-200 transition">Before → After</button>
+                        <button type="button" data-angle="3reasons"
+                            class="px-2 py-1 rounded-lg bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-200 transition">3 Alasan Beli</button>
+                        <button type="button" data-angle="facelesspov"
+                            class="px-2 py-1 rounded-lg bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-200 transition">POV Tanpa Wajah</button>
+                    </div>
+                    <div id="recBox" class="hidden space-y-1.5 pt-1"></div>
+                </div>
             </div>
         </section>
 
@@ -291,6 +357,27 @@
             </div>
 
             <div id="statusBox" class="hidden px-3 py-2 rounded-lg text-xs border break-words"></div>
+
+            <!-- PREVIEW FOTO AI -->
+            <div id="photoResultBox" class="hidden p-3 rounded-xl bg-bg border border-border space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-amber-300 font-semibold">Hasil Foto AI</span>
+                    <button id="btnDownloadPhoto" type="button"
+                        class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 font-semibold">
+                        Download Foto
+                    </button>
+                </div>
+                <img id="outPhotoImg" alt="Hasil Foto AI" class="w-full max-h-[360px] object-contain rounded-lg border border-border bg-black/40" />
+            </div>
+
+            <div>
+                <div class="flex justify-between text-[11px] text-amber-300 mb-1">
+                    <span>Prompt Foto AI</span>
+                    <button type="button" data-copy="outPhotoPrompt" class="copy-btn hover:underline">Copy</button>
+                </div>
+                <textarea id="outPhotoPrompt" rows="4" placeholder="Klik 'Generate Foto AI & Prompt Foto' untuk membuat foto & prompt foto..."
+                    class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-amber-500"></textarea>
+            </div>
 
             <div>
                 <div class="flex justify-between text-[11px] text-indigo-300 mb-1">
@@ -805,6 +892,14 @@
                             ['/stabilize', 'Meredam guncangan agar footage tetap halus.'],
                             ['/colorgrade', 'Koreksi dan grading warna berstandar profesional secara otomatis.'],
                             ['/multicam', 'Simulasi perpindahan antar beberapa sudut kamera.']
+                        ]
+                    },
+                    {
+                        title: 'Character Blueprint & Reference Sheet', items: [
+                            ['/characterblueprint', 'Character Reference Sheet lengkap: Full-Body Turnaround 4 sisi, Face Close-up + 6 Ekspresi Wajah, dan Detail Anatomi.'],
+                            ['/turnaround4view', 'Full-Body Turnaround 4 sudut (Front, Side 90°, Back, Three-Quarter 45°) di latar grid studio bersih.'],
+                            ['/expressiongrid', 'Grid 6 ekspresi wajah (Neutral, Natural Smile, Happy/Joyful, Slightly Surprised, Serious/Focus, Gentle Laughing).'],
+                            ['/anatomydetail', 'Referensi makro anatomi (Eyes & Brows, Nose & Mouth, Ear, Hands & 5 Fingers, Feet & Ankles, Skin & Hair Texture).']
                         ]
                     }
                 ],
@@ -1515,6 +1610,333 @@
                 } catch (e) {
                     setStatus(`Koneksi gagal: ${e.message}`, 'err');
                 }
+            };
+
+            const IMAGE_MODELS = [
+                'gemini-2.5-flash-image',
+                'gemini-3.1-flash-image-preview',
+                'gemini-2.0-flash-exp-image-generation'
+            ];
+
+            async function discoverImageModel(baseUrl, key) {
+                try {
+                    let res = await fetch(`${baseUrl}/v1beta/models`, { headers: { 'x-goog-api-key': key } });
+                    if (res.status === 400 || res.status === 401 || res.status === 403) {
+                        res = await fetch(`${baseUrl}/v1beta/models?key=${encodeURIComponent(key)}`);
+                    }
+                    if (!res.ok) return null;
+                    const data = await res.json();
+                    const candidates = (data?.models || [])
+                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                        .map(m => String(m.name || '').replace(/^models\//, ''))
+                        .filter(n => n.includes('image'));
+                    return candidates[0] || null;
+                } catch {
+                    return null;
+                }
+            }
+
+            async function generatePhotoWithGemini(promptText) {
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                if (!key) return null;
+                const baseUrl = (($('proxyUrlInput').value || localStorage.getItem(STORE.proxy) || '').trim().replace(/\/+$/, '')) || DEFAULT_API_BASE;
+
+                const parts = [{ text: promptText }];
+                if (productB64) {
+                    parts.push({ inlineData: { mimeType: productMime, data: productB64 } });
+                }
+                const activeChars = characters.filter(c => selectedCharIds.has(c.id) && c.photo);
+                for (const ch of activeChars.slice(0, 2)) {
+                    const b64 = String(ch.photo).split(',')[1];
+                    if (b64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
+                }
+
+                const body = JSON.stringify({
+                    contents: [{ role: 'user', parts }],
+                    generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+                });
+
+                const modelsToTry = [...IMAGE_MODELS];
+                let firstErr = '';
+
+                for (const m of modelsToTry) {
+                    try {
+                        const res = await tryGenerate(baseUrl, 'v1beta', m, key, body);
+                        if (res.ok) {
+                            const d = await res.json();
+                            const resParts = d?.candidates?.[0]?.content?.parts || [];
+                            const imgPart = resParts.find(p => p.inlineData?.data);
+                            if (imgPart?.inlineData?.data) {
+                                return {
+                                    dataUrl: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
+                                    model: m
+                                };
+                            }
+                        } else {
+                            const txt = await res.text().catch(() => '');
+                            if (!firstErr) firstErr = `HTTP ${res.status} (${m}): ${txt.slice(0, 140)}`;
+                        }
+                    } catch (e) {
+                        if (!firstErr) firstErr = e?.message || 'Network error';
+                    }
+                }
+
+                const discovered = await discoverImageModel(baseUrl, key);
+                if (discovered && !modelsToTry.includes(discovered)) {
+                    const res = await tryGenerate(baseUrl, 'v1beta', discovered, key, body);
+                    if (res.ok) {
+                        const d = await res.json();
+                        const imgPart = (d?.candidates?.[0]?.content?.parts || []).find(p => p.inlineData?.data);
+                        if (imgPart?.inlineData?.data) {
+                            return {
+                                dataUrl: `data:${imgPart.inlineData.mimeType || 'image/png'};base64,${imgPart.inlineData.data}`,
+                                model: discovered
+                            };
+                        }
+                    }
+                }
+
+                throw new Error(firstErr || 'Model image generation belum tersedia untuk API key ini.');
+            }
+
+            function buildCharacterBlueprintPrompt(chars) {
+                const subjectDesc = chars.length
+                    ? chars.map(c => c.desc ? `${c.name}: ${c.desc}` : c.name).join(' | ')
+                    : ($('prodName').value.trim() || 'Asian model, natural realistic proportions, neutral studio outfit');
+                const customNotes = [$('paramBg').value.trim(), $('paramEnv').value.trim()].filter(Boolean).join(', ');
+
+                return [
+                    '/characterblueprint /turnaround4view /expressiongrid /anatomydetail',
+                    'Photorealistic 3D Character Reference Sheet / Production Asset Blueprint (vertical 9:16 layout) on clean white-to-light-gray studio measurement grid background with subtle calibration ruler ticks.',
+                    `Subject: ${subjectDesc}.`,
+                    customNotes ? `Notes: ${customNotes}.` : '',
+                    'SECTION 1 (Top) — "Full-Body Turnaround & 3/4 View": Four standing full-body views side-by-side with exact consistent height and proportions: FRONT VIEW, SIDE VIEW (90°), BACK VIEW, THREE-QUARTER VIEW (45°), clean studio lighting, neutral relaxed posture.',
+                    'SECTION 2 (Middle) — Left: large "FACE CLOSE-UP (NEUTRAL)". Right: 2x3 "FACIAL EXPRESSIONS" grid labeled NEUTRAL, NATURAL SMILE, HAPPY / JOYFUL, SLIGHTLY SURPRISED, SERIOUS / FOCUS, GENTLE LAUGHING.',
+                    'SECTION 3 (Bottom) — "Anatomical Detail References" macro panels: EYES & BROWS, NOSE & MOUTH, EAR ANATOMY, HANDS & FINGERS (both hands clearly showing 5 normal anatomical fingers), FEET & ANKLES, SKIN & HAIR TEXTURE.',
+                    'Strict consistency: identical face, hair, outfit, and skin texture across every panel; zero AI plastic sheen, crisp readable English section labels, no warped limbs or extra fingers.'
+                ].filter(Boolean).join('\n');
+            }
+
+            let lastGeneratedPhotoUrl = '';
+            async function runPhotoGeneration(forceBlueprint = false) {
+                const chars = characters.filter(c => selectedCharIds.has(c.id));
+                const name = $('prodName').value.trim() || 'produk affiliate';
+                const ben = $('prodBenefit').value.trim() || 'detail bahan dan fungsi rapi';
+                const ratio = forceBlueprint ? '9:16' : $('photoRatio').value;
+                const style = $('photoStyle').value;
+                const isBlueprint = forceBlueprint || style === 'Character Blueprint Sheet' || activeCmds.has('/characterblueprint');
+                const bg = $('paramBg').value.trim();
+                const env = $('paramEnv').value.trim();
+                const useAntiSlop = $('chkAntiSlop').checked;
+                const useNoWeirdMotion = $('chkNoWeirdMotion').checked;
+
+                let photoPrompt = '';
+                if (isBlueprint) {
+                    photoPrompt = buildCharacterBlueprintPrompt(chars);
+                } else {
+                    const castDesc = chars.length
+                        ? `Model: ${chars.map(c => c.desc ? `${c.name} (${c.desc})` : c.name).join(', ')}.`
+                        : 'Faceless product photography (no face, clean focus on product or natural hands).';
+
+                    photoPrompt = [
+                        `Photorealistic commercial affiliate photo (${ratio}), style: ${style}.`,
+                        `Subject: ${name}, highlighting ${ben}.`,
+                        castDesc,
+                        bg ? `Background: ${bg}.` : '',
+                        env ? `Environment: ${env}.` : '',
+                        [...activeCmds].join(' '),
+                        useAntiSlop ? 'Natural lighting, authentic real-world texture, zero plastic AI sheen, sharp product label, no garbled text.' : '',
+                        useNoWeirdMotion ? 'Normal 5-finger human anatomy, realistic grip and proportions.' : ''
+                    ].filter(Boolean).join('\n');
+                }
+
+                $('outPhotoPrompt').value = photoPrompt;
+
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                if (!key) {
+                    setStatus(`${isBlueprint ? 'Prompt Blueprint Karakter' : 'Prompt Foto AI'} dibuat (Mode lokal — isi API Key Gemini untuk generate gambar langsung).`, 'info');
+                    return;
+                }
+
+                setStatus(`Sedang membuat ${isBlueprint ? 'Blueprint Karakter' : 'Foto AI'} dengan Gemini Image AI...`, 'info');
+                try {
+                    const imgRes = await generatePhotoWithGemini(photoPrompt);
+                    if (imgRes?.dataUrl) {
+                        lastGeneratedPhotoUrl = imgRes.dataUrl;
+                        $('outPhotoImg').src = imgRes.dataUrl;
+                        $('photoResultBox').classList.remove('hidden');
+                        setStatus(`${isBlueprint ? 'Blueprint Karakter' : 'Foto AI'} berhasil dibuat (${imgRes.model})!`, 'ok');
+                    }
+                } catch (e) {
+                    setStatus(`Prompt ${isBlueprint ? 'Blueprint' : 'Foto AI'} siap dipakai. Generate gambar langsung gagal (${e.message}).`, 'err');
+                }
+            }
+
+            $('btnGeneratePhoto').onclick = () => runPhotoGeneration(false);
+            $('btnGenerateBlueprint').onclick = () => {
+                $('photoRatio').value = '9:16';
+                $('photoStyle').value = 'Character Blueprint Sheet';
+                runPhotoGeneration(true);
+            };
+
+            $('btnDownloadPhoto').onclick = () => {
+                if (!lastGeneratedPhotoUrl) return;
+                const a = document.createElement('a');
+                a.href = lastGeneratedPhotoUrl;
+                a.download = `flowaffiliate-photo-${Date.now()}.png`;
+                a.click();
+            };
+
+            // Rekomendasi Lainnya: Angle Presets, Platform Tagar & Jam Posting, 3 Ide Konten
+            const ANGLE_PRESETS = {
+                problem: {
+                    cmds: ['/problem-solution', '/ugcproducthook', '/detailproductlook', '/indonesian'],
+                    hook: (n, b) => `Sering kesel soal ${b}? Ini alasan kenapa ${n} kepake banget.`
+                },
+                honest: {
+                    cmds: ['/honestreview', '/detailproductlook', '/softsell', '/indonesian'],
+                    hook: (n, b) => `Review jujur ${n} setelah dipakai: yang paling kerasa itu ${b}.`
+                },
+                beforeafter: {
+                    cmds: ['/beforeafter', '/tryon', '/detailproductlook', '/indonesian'],
+                    hook: (n, b) => `Bedanya sebelum dan sesudah pakai ${n}, kelihatan di ${b}.`
+                },
+                '3reasons': {
+                    cmds: ['/3reasons', '/ugcproduct', '/detailproductlook', '/indonesian'],
+                    hook: (n, b) => `3 hal yang bikin ${n} layak dilirik, nomor satu soal ${b}.`
+                },
+                facelesspov: {
+                    cmds: ['/povhandproduct', '/faceless', '/topdownshot', '/detailproductlook', '/indonesian'],
+                    hook: (n, b) => `Lihat dari dekat detail ${n}, bagian ${b}-nya rapi.`
+                }
+            };
+
+            $('anglePresets').addEventListener('click', e => {
+                const btn = e.target.closest('[data-angle]');
+                if (!btn) return;
+                const preset = ANGLE_PRESETS[btn.dataset.angle];
+                if (!preset) return;
+                const name = $('prodName').value.trim() || 'produk ini';
+                const ben = $('prodBenefit').value.trim() || 'kualitasnya';
+                activeCmds = new Set(preset.cmds);
+                if (!$('paramDialog').value.trim()) {
+                    $('paramDialog').value = preset.hook(name, ben);
+                }
+                renderCmds();
+                setStatus(`Angle "${btn.textContent.trim()}" & saran hook diterapkan.`, 'ok');
+            });
+
+            const PLATFORM_TIPS = {
+                'TikTok Shop / Affiliate': {
+                    times: '11:30–13:00 WIB & 19:00–21:30 WIB',
+                    tags: '#tiktokshop #racuntiktok #reviewjujur #affiliateindonesia #spillproduk'
+                },
+                'Shopee Video': {
+                    times: '12:00–13:30 WIB & 18:30–21:00 WIB (plus tanggal kembar/payday)',
+                    tags: '#shopeevideo #racunshopee #shopeehaul #cekkeranjang #reviewproduk'
+                },
+                'Instagram Reels': {
+                    times: '11:00–13:00 WIB & 18:00–20:30 WIB',
+                    tags: '#reelsindonesia #ootdindonesia #rekomendasiproduk #ugcindonesia #inspirasibelanja'
+                },
+                'YouTube Shorts': {
+                    times: '15:00–17:30 WIB & 19:30–22:00 WIB',
+                    tags: '#shorts #youtubeshorts #reviewproduk #unboxing #rekomendasi'
+                },
+                'Facebook Reels': {
+                    times: '09:00–11:00 WIB & 19:00–21:00 WIB',
+                    tags: '#fbreels #rekomendasi #belanjacerdas #reviewjujur #spill'
+                }
+            };
+
+            function renderRecItems(items) {
+                const box = $('recBox');
+                box.innerHTML = items.map((it, idx) => `
+                  <div class="p-2.5 rounded-lg bg-panel border border-border space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-semibold text-indigo-300">${esc(it.title)}</span>
+                      <button type="button" data-rec-idx="${idx}" class="px-2 py-0.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-[10px] text-white font-semibold">Pakai</button>
+                    </div>
+                    <p class="text-[11px] text-slate-300">${esc(it.hook)}</p>
+                    <p class="text-[10px] text-slate-400 font-mono">${esc((it.cmds || []).join(' '))}${it.photoStyle ? ` • Foto: ${esc(it.photoStyle)}` : ''}</p>
+                  </div>`).join('');
+                box.classList.remove('hidden');
+                box._items = items;
+            }
+
+            $('recBox').addEventListener('click', e => {
+                const btn = e.target.closest('[data-rec-idx]');
+                if (!btn) return;
+                const it = $('recBox')._items?.[Number(btn.dataset.recIdx)];
+                if (!it) return;
+                if (Array.isArray(it.cmds) && it.cmds.length) {
+                    activeCmds = new Set(it.cmds);
+                    renderCmds();
+                }
+                if (it.hook) $('paramDialog').value = it.hook;
+                if (it.photoStyle && [...$('photoStyle').options].some(o => o.value === it.photoStyle)) {
+                    $('photoStyle').value = it.photoStyle;
+                }
+                setStatus(`Ide "${it.title}" diterapkan ke Dialog, Command & Gaya Foto.`, 'ok');
+            });
+
+            $('btnRecPlatform').onclick = () => {
+                const plat = $('platform').value;
+                const tip = PLATFORM_TIPS[plat] || PLATFORM_TIPS['TikTok Shop / Affiliate'];
+                const curCap = $('outCaption').value.trim();
+                $('outCaption').value = curCap ? `${curCap}\n\n${tip.tags}` : tip.tags;
+                setStatus(`Rekomendasi ${plat} — Jam posting optimal: ${tip.times}. Tagar ditambahkan ke Caption.`, 'ok');
+            };
+
+            $('btnRecIdeas').onclick = async () => {
+                const name = $('prodName').value.trim() || 'produk ini';
+                const ben = $('prodBenefit').value.trim() || 'detail bahan dan fungsi';
+                const plat = $('platform').value;
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+
+                const localFallbackIdeas = [
+                    {
+                        title: '1. Hook Detail Tekstur (Faceless)',
+                        hook: `Lihat dari dekat bagian ${ben} di ${name} ini, detailnya rapi banget.`,
+                        cmds: ['/povhandproduct', '/faceless', '/detailproductlook', '/closeup', '/indonesian'],
+                        photoStyle: 'Flat Lay Estetik'
+                    },
+                    {
+                        title: '2. Review Jujur Pemakaian',
+                        hook: `Dipakai seharian, yang paling kerasa dari ${name} ini justru ${ben}-nya.`,
+                        cmds: ['/honestreview', '/ugcproduct', '/mediumshot', '/indonesian'],
+                        photoStyle: 'UGC Natural Rumah'
+                    },
+                    {
+                        title: '3. Showcase Studio Premium',
+                        hook: `Kalau cari yang ${ben}, ${name} ini patut masuk daftar cek.`,
+                        cmds: ['/affiliateprofessional', '/photoshootad', '/studio', '/detailproductlook'],
+                        photoStyle: 'Studio Komersial'
+                    }
+                ];
+
+                if (!key) {
+                    renderRecItems(localFallbackIdeas);
+                    setStatus('3 rekomendasi ide konten & foto lokal siap dipakai.', 'info');
+                    return;
+                }
+
+                setStatus('Meminta 3 ide hook, command & gaya foto dari Gemini...', 'info');
+                try {
+                    const res = await callGemini(
+                        `Berikan 3 ide variasi konten affiliate Indonesia anti-klise untuk "${name}" (${ben}) di ${plat}. Setiap ide berisi title, hook (1 kalimat pendek natural), cmds (3-4 command seperti /ugcproducthook, /unboxing, /faceless, /detailproductlook, /honestreview, /closeup, /indonesian), dan photoStyle (pilih salah satu: "Studio Komersial", "UGC Natural Rumah", "Flat Lay Estetik", "Outdoor Golden Hour", "Editorial Mewah"). Balas JSON persis: {"ideas":[{"title":"...","hook":"...","cmds":["/..."],"photoStyle":"..."}]}`
+                    );
+                    if (Array.isArray(res?.data?.ideas) && res.data.ideas.length) {
+                        renderRecItems(res.data.ideas.slice(0, 3));
+                        setStatus(`3 ide rekomendasi Gemini siap (${res.version}/${res.model}).`, 'ok');
+                        return;
+                    }
+                } catch (e) {
+                    renderRecItems(localFallbackIdeas);
+                    setStatus(`Menampilkan 3 ide lokal (${e.message}).`, 'err');
+                    return;
+                }
+                renderRecItems(localFallbackIdeas);
             };
 
             $('btnGeminiRec').onclick = async () => {
