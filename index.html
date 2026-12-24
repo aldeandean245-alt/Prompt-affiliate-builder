@@ -48,108 +48,189 @@
         details.cmd-acc>summary::-webkit-details-marker {
             display: none;
         }
+
+        .panel-chevron {
+            transition: transform 0.18s ease;
+        }
+
+        .panel-collapsed .panel-chevron {
+            transform: rotate(-90deg);
+        }
+
+        .panel-collapsed .panel-body {
+            display: none !important;
+        }
+
+        .header-settings-collapsed #headerConfigPanel {
+            display: none !important;
+        }
+
+        .header-settings-collapsed #headerChevron {
+            transform: rotate(0deg);
+        }
+
+        #headerChevron {
+            transition: transform 0.18s ease;
+            transform: rotate(180deg);
+        }
+
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
     </style>
 </head>
 
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden pb-16 xl:pb-0">
 
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 bg-[#0d111d]/95 backdrop-blur border-b border-border px-4 py-3">
-        <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5">
-                <div
-                    class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center font-bold text-white text-sm shadow-lg shadow-indigo-500/20">
-                    FA
+    <!-- HEADER (Minimizable for Mobile & Desktop) -->
+    <header id="appHeader" class="sticky top-0 z-40 bg-[#0d111d]/95 backdrop-blur border-b border-border px-3 sm:px-4 py-2 sm:py-2.5 header-settings-collapsed">
+        <div class="max-w-[1600px] mx-auto space-y-2">
+            <!-- Compact Top Bar -->
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div
+                        class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center font-bold text-white text-xs shadow-lg shadow-indigo-500/20 shrink-0">
+                        FA
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-sm sm:text-base font-bold text-white leading-tight truncate">FlowAffiliate<span class="hidden sm:inline"> Studio</span></h1>
+                        <p id="headerSubText" class="hidden sm:block text-[10px] text-slate-400 truncate">
+                            Master Character • Durasi Flow &amp; Custom • Anti-Kepotong • Gemini API
+                        </p>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-base font-bold text-white">FlowAffiliate Studio</h1>
-                    <p class="text-[11px] text-slate-400">Master Character • Custom CTA • Command Library • Gemini API
-                    </p>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="headerKeyStatus" title="Status API Key Gemini"
+                        class="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-bg border border-border text-[10px] text-slate-400">
+                        <span id="headerKeyDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                        <span id="headerModelBadge" class="max-w-[115px] truncate">gemini-3.5-flash-lite</span>
+                    </span>
+                    <button id="btnInstallApp" type="button"
+                        class="hidden px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold text-white transition">
+                        Install
+                    </button>
+                    <button id="btnOpenHistory" type="button"
+                        class="px-2 sm:px-2.5 py-1.5 rounded-lg bg-panel2 hover:bg-border border border-border text-[11px] font-medium text-slate-200 transition whitespace-nowrap">
+                        Riwayat (<span id="historyCount">0</span>)
+                    </button>
+                    <button id="btnToggleHeader" type="button" aria-expanded="false"
+                        title="Buka / Minimize Pengaturan API & Backup"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-[11px] font-semibold text-indigo-200 transition whitespace-nowrap">
+                        <span id="headerKeyDotMobile" class="sm:hidden w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+                        <span id="headerToggleLabel">API</span>
+                        <svg id="headerChevron" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
-                <input id="apiKeyInput" type="password" placeholder="Gemini API Key (AIza... / AQ...)"
-                    class="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
-                <select id="modelSelect"
-                    class="px-2.5 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500">
-                    <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
-                    <option value="gemini-3.5-flash">gemini-3.5-flash</option>
-                    <option value="gemini-3.5-pro">gemini-3.5-pro</option>
-                    <option value="gemini-flash-latest">gemini-flash-latest</option>
-                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                    <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-                </select>
-                <input id="proxyUrlInput" type="url" placeholder="Proxy URL (opsional)"
-                    title="Opsional: URL Cloudflare Worker proxy untuk mengatasi CORS"
-                    class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
-                <button id="btnSaveKey" type="button"
-                    class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
-                    Simpan Key
-                </button>
-                <button id="btnTestKey" type="button"
-                    class="px-3 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
-                    Tes Koneksi
-                </button>
-                <button id="btnExportBackup" type="button"
-                    title="Export Karakter, CTA & Riwayat ke file JSON untuk pindah device"
-                    class="px-2.5 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
-                    Export
-                </button>
-                <button id="btnImportBackup" type="button" title="Import data backup JSON dari PC/HP lain"
-                    class="px-2.5 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
-                    Import
-                </button>
-                <input id="importBackupFile" type="file" accept="application/json,.json" class="hidden" />
-                <button id="btnInstallApp" type="button"
-                    class="hidden px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
-                    Install App
-                </button>
-                <button id="btnOpenHistory" type="button"
-                    class="px-3 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium transition">
-                    Riwayat (<span id="historyCount">0</span>)
-                </button>
+            <!-- Collapsible Settings Panel -->
+            <div id="headerConfigPanel" class="pt-2 border-t border-border/70">
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="apiKeyInput" type="password" placeholder="Gemini API Key (AIza... / AQ...)"
+                        class="w-full sm:w-52 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                    <select id="modelSelect"
+                        class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500">
+                        <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+                        <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+                        <option value="gemini-3.5-pro">gemini-3.5-pro</option>
+                        <option value="gemini-flash-latest">gemini-flash-latest</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                    </select>
+                    <input id="proxyUrlInput" type="url" placeholder="Proxy URL (opsional)"
+                        title="Opsional: URL Cloudflare Worker proxy untuk mengatasi CORS"
+                        class="w-full sm:w-44 px-3 py-1.5 rounded-xl bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
+                    <div class="flex flex-wrap items-center gap-1.5 w-full sm:w-auto">
+                        <button id="btnSaveKey" type="button"
+                            class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                            Simpan Key
+                        </button>
+                        <button id="btnTestKey" type="button"
+                            class="flex-1 sm:flex-none px-3 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
+                            Tes Koneksi
+                        </button>
+                        <button id="btnExportBackup" type="button"
+                            title="Export Karakter, CTA & Riwayat ke file JSON untuk pindah device"
+                            class="px-2.5 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
+                            Export
+                        </button>
+                        <button id="btnImportBackup" type="button" title="Import data backup JSON dari PC/HP lain"
+                            class="px-2.5 py-1.5 rounded-xl bg-panel2 hover:bg-border border border-border text-xs font-medium text-slate-200 transition">
+                            Import
+                        </button>
+                        <input id="importBackupFile" type="file" accept="application/json,.json" class="hidden" />
+                        <button id="btnHideHeaderPanel" type="button"
+                            class="sm:hidden px-2.5 py-1.5 rounded-xl bg-bg hover:bg-panel2 border border-border text-[11px] font-medium text-slate-300 transition">
+                            Tutup ▲
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
 
     <!-- MAIN -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 grid grid-cols-1 xl:grid-cols-12 gap-4">
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 xl:grid-cols-12 gap-3 sm:gap-4">
 
         <!-- KIRI: MASTER CHARACTER -->
-        <section class="xl:col-span-3 bg-panel border border-border rounded-2xl p-4 space-y-3 h-fit">
+        <section id="secChars" data-section="chars" class="xl:col-span-3 bg-panel border border-border rounded-2xl p-3.5 sm:p-4 space-y-3 h-fit scroll-mt-16">
             <div class="flex items-center justify-between gap-2">
-                <div>
-                    <h2 class="text-sm font-semibold text-white">
-                        Master Character
-                        <span id="charBadge"
-                            class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">0
-                            dipilih</span>
-                    </h2>
-                    <p class="text-[11px] text-slate-400">Bisa di-uncheck semua (mode faceless).</p>
-                </div>
+                <button type="button" data-collapse-target="secChars" class="flex items-center gap-2 text-left min-w-0 flex-1 group">
+                    <svg class="panel-chevron w-4 h-4 text-slate-400 group-hover:text-white shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                    </svg>
+                    <div class="min-w-0">
+                        <h2 class="text-sm font-semibold text-white flex flex-wrap items-center gap-1.5">
+                            <span>Master Character</span>
+                            <span id="charBadge"
+                                class="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium">0 dipilih</span>
+                        </h2>
+                        <p class="text-[10px] text-slate-400 truncate">Bisa di-uncheck semua (mode faceless).</p>
+                    </div>
+                </button>
                 <button id="btnAddChar" type="button"
-                    class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+                    class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition shrink-0">
                     + Tambah
                 </button>
             </div>
 
-            <div
-                class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-bg border border-border text-[11px]">
-                <div id="charChips" class="flex flex-wrap gap-1 flex-1 min-w-0"></div>
-                <div class="flex gap-2 shrink-0">
-                    <button id="btnAllChars" type="button" class="text-emerald-300 hover:underline">Semua</button>
-                    <button id="btnClearChars" type="button" class="text-rose-300 hover:underline">Kosongkan</button>
+            <div class="panel-body space-y-3">
+                <div
+                    class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-bg border border-border text-[11px]">
+                    <div id="charChips" class="flex flex-wrap gap-1 flex-1 min-w-0"></div>
+                    <div class="flex gap-2 shrink-0">
+                        <button id="btnAllChars" type="button" class="text-emerald-300 hover:underline">Semua</button>
+                        <button id="btnClearChars" type="button" class="text-rose-300 hover:underline">Kosongkan</button>
+                    </div>
                 </div>
-            </div>
 
-            <div id="charList" class="space-y-2 max-h-[620px] overflow-y-auto pr-1"></div>
+                <div id="charList" class="space-y-2 max-h-[620px] overflow-y-auto pr-1"></div>
+            </div>
         </section>
 
         <!-- TENGAH: PRODUK & COMMAND -->
-        <section class="xl:col-span-5 space-y-4">
-            <div class="bg-panel border border-border rounded-2xl p-4 space-y-3">
-                <h2 class="text-sm font-semibold text-white">Produk &amp; CTA</h2>
+        <section class="xl:col-span-5 space-y-3 sm:space-y-4">
+            <div id="secProduct" data-section="product" class="bg-panel border border-border rounded-2xl p-3.5 sm:p-4 space-y-3 scroll-mt-16">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" data-collapse-target="secProduct" class="flex items-center gap-2 text-left min-w-0 flex-1 group">
+                        <svg class="panel-chevron w-4 h-4 text-slate-400 group-hover:text-white shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        </svg>
+                        <h2 class="text-sm font-semibold text-white truncate">Produk, Durasi &amp; CTA</h2>
+                    </button>
+                    <span id="productSummaryBadge" class="text-[10px] px-2 py-0.5 rounded-full bg-bg border border-border text-indigo-300 font-semibold shrink-0">8s • Normal</span>
+                </div>
+
+                <div class="panel-body space-y-3">
 
                 <div id="productDropzone"
                     class="border-2 border-dashed border-border hover:border-indigo-500/70 rounded-xl p-3 text-center cursor-pointer bg-bg/60 transition">
@@ -184,11 +265,115 @@
                         <option value="YouTube Shorts">YouTube Shorts</option>
                         <option value="Facebook Reels">Facebook Reels</option>
                     </select>
+                    <select id="videoRatio"
+                        class="px-3 py-2 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500"
+                        title="Rasio aspek video output untuk Google Flow">
+                        <option value="9:16" selected>Rasio 9:16 (Vertikal / Shorts)</option>
+                        <option value="16:9">Rasio 16:9 (Landscape)</option>
+                    </select>
+                </div>
+
+                <!-- DURASI VIDEO: FLOW BAWAAN & CUSTOM -->
+                <div class="p-3 rounded-xl bg-bg/80 border border-border space-y-2.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold text-slate-200">Durasi Video &amp; Pacing Dialog</span>
+                        <div class="inline-flex rounded-lg bg-panel border border-border p-0.5 text-[10px]">
+                            <button type="button" id="durModeFlow" data-dur-mode="flow"
+                                class="px-2 py-1 rounded-md font-semibold bg-indigo-600 text-white transition">Flow Bawaan</button>
+                            <button type="button" id="durModeCustom" data-dur-mode="custom"
+                                class="px-2 py-1 rounded-md font-semibold text-slate-400 hover:text-white transition">Custom</button>
+                        </div>
+                    </div>
+
+                    <!-- Preset Google Flow -->
+                    <div id="durFlowPanel" class="space-y-1.5">
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <button type="button" data-dur="4" class="dur-btn py-1.5 rounded-lg text-[11px] font-semibold border border-border bg-panel text-slate-400 transition">
+                                4s<span class="block text-[9px] font-normal opacity-75">Veo 3.1</span>
+                            </button>
+                            <button type="button" data-dur="6" class="dur-btn py-1.5 rounded-lg text-[11px] font-semibold border border-border bg-panel text-slate-400 transition">
+                                6s<span class="block text-[9px] font-normal opacity-75">Veo 3.1</span>
+                            </button>
+                            <button type="button" data-dur="8" class="dur-btn py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition">
+                                8s<span class="block text-[9px] font-normal opacity-75">Veo max</span>
+                            </button>
+                            <button type="button" data-dur="10" class="dur-btn py-1.5 rounded-lg text-[11px] font-semibold border border-border bg-panel text-slate-400 transition">
+                                10s<span class="block text-[9px] font-normal opacity-75">Omni</span>
+                            </button>
+                            <button type="button" data-dur="15" class="dur-btn py-1.5 rounded-lg text-[11px] font-semibold border border-border bg-panel text-slate-400 transition">
+                                15s<span class="block text-[9px] font-normal opacity-75">Omni max</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Custom Durasi -->
+                    <div id="durCustomPanel" class="hidden space-y-2">
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btnDurMinus"
+                                class="w-8 h-8 rounded-lg bg-panel hover:bg-panel2 border border-border text-sm font-bold text-slate-200 transition">−</button>
+                            <div class="relative flex-1">
+                                <input id="customDurInput" type="number" min="3" max="120" step="1" value="12"
+                                    class="w-full px-3 py-1.5 pr-12 rounded-lg bg-panel border border-border text-xs font-semibold text-white text-center focus:outline-none focus:border-indigo-500" />
+                                <span class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">detik</span>
+                            </div>
+                            <button type="button" id="btnDurPlus"
+                                class="w-8 h-8 rounded-lg bg-panel hover:bg-panel2 border border-border text-sm font-bold text-slate-200 transition">+</button>
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                            <button type="button" data-custom-quick="5" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">5s</button>
+                            <button type="button" data-custom-quick="7" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">7s</button>
+                            <button type="button" data-custom-quick="12" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">12s</button>
+                            <button type="button" data-custom-quick="20" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">20s</button>
+                            <button type="button" data-custom-quick="25" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">25s</button>
+                            <button type="button" data-custom-quick="30" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">30s</button>
+                            <button type="button" data-custom-quick="45" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">45s</button>
+                            <button type="button" data-custom-quick="60" class="quick-dur px-2 py-0.5 rounded-md bg-panel border border-border hover:border-indigo-500 text-[10px] text-slate-300 transition">60s</button>
+                        </div>
+                    </div>
+
+                    <!-- Speaking Pace & Safety Buffer -->
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" data-dur="10s"
-                            class="dur-btn py-2 rounded-lg text-xs font-semibold border border-border bg-bg text-slate-400 transition">10s</button>
-                        <button type="button" data-dur="15s"
-                            class="dur-btn py-2 rounded-lg text-xs font-semibold border border-indigo-500 bg-indigo-600/25 text-indigo-200 transition">15s</button>
+                        <label class="space-y-1">
+                            <span class="block text-[10px] text-slate-400">Tempo Bicara</span>
+                            <select id="speechPace"
+                                class="w-full px-2 py-1.5 rounded-lg bg-panel border border-border text-[11px] text-white focus:outline-none focus:border-indigo-500">
+                                <option value="santai">Santai (paling aman)</option>
+                                <option value="normal" selected>Normal UGC</option>
+                                <option value="cepat">Cepat / Energik</option>
+                            </select>
+                        </label>
+                        <label class="space-y-1">
+                            <span class="block text-[10px] text-slate-400">Jeda Akhir (buffer)</span>
+                            <select id="endBuffer"
+                                class="w-full px-2 py-1.5 rounded-lg bg-panel border border-border text-[11px] text-white focus:outline-none focus:border-indigo-500">
+                                <option value="auto" selected>Otomatis (disarankan)</option>
+                                <option value="0.6">0.6 dtk (mepet)</option>
+                                <option value="1.2">1.2 dtk (aman)</option>
+                                <option value="1.8">1.8 dtk (sangat aman)</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <!-- Budget & Flow Clip Hint -->
+                    <div id="durBudgetBox" class="p-2 rounded-lg bg-panel border border-border/80 text-[10px] space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                            <span id="durBudgetText" class="text-slate-200 font-medium">Target 8s • Bicara maks 6.9 dtk (~11–13 kata)</span>
+                            <span id="durClipBadge" class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">1 klip Veo 3.1</span>
+                        </div>
+                        <p id="durFlowTip" class="text-slate-400 leading-snug"></p>
+                    </div>
+
+                    <!-- Auto-Split Multi-Clip Toggle -->
+                    <div id="autoSplitRow" class="hidden pt-1 border-t border-border/60 flex flex-wrap items-center justify-between gap-2 text-[10px]">
+                        <label class="flex items-center gap-1.5 text-slate-300 cursor-pointer">
+                            <input id="chkAutoSplit" type="checkbox" checked class="accent-indigo-500" />
+                            <span>Pecah prompt otomatis per klip Flow</span>
+                        </label>
+                        <select id="splitClipSize"
+                            class="px-2 py-1 rounded-md bg-panel border border-border text-[10px] text-white focus:outline-none focus:border-indigo-500">
+                            <option value="8" selected>Maks 8s (Veo 3.1)</option>
+                            <option value="15">Maks 15s (Omni Flash)</option>
+                        </select>
                     </div>
                 </div>
 
@@ -218,8 +403,19 @@
                     <input id="paramEnv" type="text" placeholder="/environment (misal: Ruang tamu)"
                         class="px-2.5 py-1.5 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500" />
                 </div>
-                <textarea id="paramDialog" rows="2" placeholder="/dialog opsional (kosongkan agar dibuat Gemini)"
-                    class="w-full px-2.5 py-1.5 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="space-y-1">
+                    <textarea id="paramDialog" rows="2" placeholder="/dialog opsional (kosongkan agar dibuat Gemini sesuai durasi)"
+                        class="w-full px-2.5 py-1.5 rounded-lg bg-bg border border-border text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
+                    <div id="paramDialogMeter" class="hidden text-[10px] space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                            <span id="paramDialogMeterText" class="text-slate-400"></span>
+                            <button id="btnShortenParamDlg" type="button" class="hidden px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 font-semibold transition">Padatkan</button>
+                        </div>
+                        <div class="w-full h-1 rounded-full bg-panel2 overflow-hidden">
+                            <div id="paramDialogMeterBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- GUARDRAILS: ANTI AI SLOP, FISIKA & DIALOG BERGILIRAN -->
                 <div class="p-3 rounded-xl bg-bg/80 border border-border space-y-1.5">
@@ -237,14 +433,19 @@
                         <span><strong class="text-white">Anti-Dialog Bersamaan (&gt;1 Karakter)</strong> — Karakter berbicara bergiliran satu per satu, tidak saling timpa/serempak.</span>
                     </label>
                 </div>
+                </div>
             </div>
 
             <!-- PUSTAKA COMMAND -->
-            <div class="bg-panel border border-border rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-semibold text-white">Pustaka Command (<span id="cmdCount">0</span> aktif)
-                    </h2>
-                    <div class="flex gap-2 items-center">
+            <div id="secCommands" data-section="commands" class="bg-panel border border-border rounded-2xl p-3.5 sm:p-4 space-y-3 scroll-mt-16">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button type="button" data-collapse-target="secCommands" class="flex items-center gap-2 text-left min-w-0 group">
+                        <svg class="panel-chevron w-4 h-4 text-slate-400 group-hover:text-white shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                        </svg>
+                        <h2 class="text-sm font-semibold text-white whitespace-nowrap">Pustaka Command (<span id="cmdCount">0</span> aktif)</h2>
+                    </button>
+                    <div class="flex gap-2 items-center shrink-0">
                         <button id="btnGeminiRec" type="button"
                             class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-semibold text-white transition">
                             Rekomendasi Gemini
@@ -253,6 +454,8 @@
                             class="text-xs text-rose-400 hover:underline">Reset</button>
                     </div>
                 </div>
+
+                <div class="panel-body space-y-3">
 
                 <div id="cmdChips"
                     class="min-h-[36px] p-2 rounded-xl bg-bg border border-border flex flex-wrap gap-1.5"></div>
@@ -343,18 +546,26 @@
                     </div>
                     <div id="recBox" class="hidden space-y-1.5 pt-1"></div>
                 </div>
+                </div>
             </div>
         </section>
 
         <!-- KANAN: HASIL -->
-        <section class="xl:col-span-4 bg-panel border border-border rounded-2xl p-4 space-y-3 h-fit">
-            <div class="flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-white">Hasil Studio</h2>
+        <section id="secResults" data-section="results" class="xl:col-span-4 bg-panel border border-border rounded-2xl p-3.5 sm:p-4 space-y-3 h-fit scroll-mt-16">
+            <div class="flex items-center justify-between gap-2">
+                <button type="button" data-collapse-target="secResults" class="flex items-center gap-2 text-left min-w-0 flex-1 group">
+                    <svg class="panel-chevron w-4 h-4 text-slate-400 group-hover:text-white shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                    </svg>
+                    <h2 class="text-sm font-semibold text-white truncate">Hasil Studio</h2>
+                </button>
                 <button id="btnCopyAll" type="button"
-                    class="px-2.5 py-1 rounded-lg bg-panel2 hover:bg-border border border-border text-xs transition">
+                    class="px-2.5 py-1 rounded-lg bg-panel2 hover:bg-border border border-border text-xs transition shrink-0">
                     Copy Semua
                 </button>
             </div>
+
+            <div class="panel-body space-y-3">
 
             <div id="statusBox" class="hidden px-3 py-2 rounded-lg text-xs border break-words"></div>
 
@@ -368,6 +579,15 @@
                     </button>
                 </div>
                 <img id="outPhotoImg" alt="Hasil Foto AI" class="w-full max-h-[360px] object-contain rounded-lg border border-border bg-black/40" />
+            </div>
+
+            <!-- MULTI-KLIP GOOGLE FLOW CARDS -->
+            <div id="flowClipsBox" class="hidden p-3 rounded-xl bg-bg border border-indigo-500/30 space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                    <span id="flowClipsTitle" class="text-indigo-300 font-semibold">Pecahan Klip Google Flow</span>
+                    <span class="text-[10px] text-slate-400">Copy per klip</span>
+                </div>
+                <div id="flowClipsList" class="space-y-2"></div>
             </div>
 
             <div>
@@ -384,27 +604,60 @@
                     <span>Prompt Video AI</span>
                     <button type="button" data-copy="outPrompt" class="copy-btn hover:underline">Copy</button>
                 </div>
-                <textarea id="outPrompt" rows="10"
+                <textarea id="outPrompt" rows="9"
                     class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-indigo-500"></textarea>
             </div>
-            <div>
-                <div class="flex justify-between text-[11px] text-emerald-300 mb-1">
+            <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-emerald-300">
                     <span>Dialog / VO</span>
-                    <button type="button" data-copy="outVO" class="copy-btn hover:underline">Copy</button>
+                    <div class="flex items-center gap-2">
+                        <button id="btnSyncVOToPrompt" type="button" title="Perbarui dialog di Prompt Video AI"
+                            class="hidden text-[10px] px-2 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-500/40 text-indigo-200 font-semibold transition">Sinkronkan</button>
+                        <button id="btnShortenVO" type="button" title="Padatkan dialog agar pas dengan durasi video"
+                            class="hidden text-[10px] px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/35 border border-amber-500/40 text-amber-200 font-semibold transition">Padatkan</button>
+                        <button type="button" data-copy="outVO" class="copy-btn hover:underline">Copy</button>
+                    </div>
                 </div>
                 <textarea id="outVO" rows="4"
                     class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-emerald-500"></textarea>
+                <div id="outVOMeter" class="hidden text-[10px] space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                        <span id="outVOMeterText" class="text-slate-400"></span>
+                        <span id="outVOMeterBadge" class="px-1.5 py-0.5 rounded font-semibold"></span>
+                    </div>
+                    <div class="w-full h-1.5 rounded-full bg-panel2 overflow-hidden">
+                        <div id="outVOMeterBar" class="h-full bg-emerald-500 transition-all" style="width:0%"></div>
+                    </div>
+                </div>
             </div>
             <div>
                 <div class="flex justify-between text-[11px] text-purple-300 mb-1">
                     <span>Caption &amp; Hashtag</span>
                     <button type="button" data-copy="outCaption" class="copy-btn hover:underline">Copy</button>
                 </div>
-                <textarea id="outCaption" rows="6"
+                <textarea id="outCaption" rows="5"
                     class="w-full p-3 rounded-xl bg-bg border border-border text-xs text-slate-100 focus:outline-none focus:border-purple-500"></textarea>
+            </div>
             </div>
         </section>
     </main>
+
+    <!-- MOBILE QUICK-NAV BAR (hanya tampil di HP/tablet kecil) -->
+    <nav aria-label="Navigasi Cepat Mobile"
+        class="xl:hidden fixed bottom-0 inset-x-0 z-40 bg-[#0d111d]/95 backdrop-blur border-t border-border px-2 py-1.5">
+        <div class="max-w-lg mx-auto grid grid-cols-5 gap-1 text-[10px] font-semibold">
+            <button type="button" data-jump="secChars"
+                class="mobile-nav-btn py-1.5 rounded-lg bg-panel2/80 text-slate-300 hover:text-white border border-border/70 transition">Karakter</button>
+            <button type="button" data-jump="secProduct"
+                class="mobile-nav-btn py-1.5 rounded-lg bg-panel2/80 text-slate-300 hover:text-white border border-border/70 transition">Produk</button>
+            <button type="button" data-jump="secCommands"
+                class="mobile-nav-btn py-1.5 rounded-lg bg-panel2/80 text-slate-300 hover:text-white border border-border/70 transition">Command</button>
+            <button type="button" data-jump="secResults"
+                class="mobile-nav-btn py-1.5 rounded-lg bg-panel2/80 text-slate-300 hover:text-white border border-border/70 transition">Hasil</button>
+            <button type="button" id="btnMobileCollapseAll"
+                class="py-1.5 rounded-lg bg-indigo-600/20 text-indigo-200 hover:bg-indigo-600/35 border border-indigo-500/40 transition">Ringkas</button>
+        </div>
+    </nav>
 
     <!-- MODAL KARAKTER -->
     <div id="charModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -466,7 +719,9 @@
                 key: 'fa_clean_key',
                 model: 'fa_clean_model',
                 proxy: 'fa_clean_proxy',
-                guardrails: 'fa_clean_guardrails'
+                guardrails: 'fa_clean_guardrails',
+                durCfg: 'fa_clean_dur_cfg',
+                uiState: 'fa_clean_ui_state'
             };
 
             const ACTIVE_MODELS = [
@@ -969,11 +1224,109 @@
             let history = Array.isArray(loadJson(STORE.hist, [])) ? loadJson(STORE.hist, []) : [];
             let activeCmds = new Set(['/ugcproducthook', '/detailproductlook', '/indonesian']);
             let currentTab = 'affiliate';
-            let duration = '15s';
+            let durationSec = 8;
+            let duration = '8s';
+            let durMode = 'flow'; // 'flow' | 'custom'
+            let speechPace = 'normal'; // 'santai' | 'normal' | 'cepat'
+            let endBufferMode = 'auto'; // 'auto' | '0.6' | '1.2' | '1.8'
+            let videoRatio = '9:16';
+            let autoSplit = true;
+            let splitClipSize = 8;
+            let lastPromptMeta = null;
             let editingCharId = null;
             let tempCharPhoto = '';
             let productB64 = '';
             let productMime = 'image/jpeg';
+
+            // Header Key/Model status sync
+            function updateHeaderStatus() {
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                const model = $('modelSelect').value || DEFAULT_MODEL;
+                const dotClass = key ? 'w-1.5 h-1.5 rounded-full bg-emerald-400' : 'w-1.5 h-1.5 rounded-full bg-slate-500';
+                if ($('headerKeyDot')) $('headerKeyDot').className = dotClass;
+                if ($('headerKeyDotMobile')) $('headerKeyDotMobile').className = `sm:hidden ${dotClass}`;
+                if ($('headerModelBadge')) $('headerModelBadge').textContent = model;
+                if ($('headerKeyStatus')) {
+                    $('headerKeyStatus').title = key ? `API Key tersimpan • Model: ${model}` : 'API Key belum diisi (mode lokal)';
+                }
+            }
+
+            // Collapsible Header & Panels (Minimize UI for Mobile & Desktop)
+            const DEFAULT_UI_STATE = { headerOpen: false, collapsed: {} };
+            function loadUiState() {
+                const saved = loadJson(STORE.uiState, null);
+                if (saved && typeof saved === 'object') {
+                    return {
+                        headerOpen: Boolean(saved.headerOpen),
+                        collapsed: (saved.collapsed && typeof saved.collapsed === 'object') ? saved.collapsed : {}
+                    };
+                }
+                return { ...DEFAULT_UI_STATE, collapsed: {} };
+            }
+            let uiState = loadUiState();
+
+            function saveUiState() {
+                saveJson(STORE.uiState, uiState);
+            }
+
+            function applyHeaderOpen(open) {
+                uiState.headerOpen = Boolean(open);
+                $('appHeader').classList.toggle('header-settings-collapsed', !uiState.headerOpen);
+                $('btnToggleHeader').setAttribute('aria-expanded', String(uiState.headerOpen));
+                $('headerToggleLabel').textContent = uiState.headerOpen ? 'Tutup' : 'API';
+                saveUiState();
+            }
+
+            function setSectionCollapsed(secId, collapsed) {
+                const el = $(secId);
+                if (!el) return;
+                el.classList.toggle('panel-collapsed', Boolean(collapsed));
+                uiState.collapsed[secId] = Boolean(collapsed);
+                saveUiState();
+            }
+
+            function applyAllPanelStates() {
+                ['secChars', 'secProduct', 'secCommands', 'secResults'].forEach(id => {
+                    const el = $(id);
+                    if (el) el.classList.toggle('panel-collapsed', Boolean(uiState.collapsed[id]));
+                });
+                applyHeaderOpen(uiState.headerOpen);
+            }
+
+            $('btnToggleHeader').onclick = () => applyHeaderOpen(!uiState.headerOpen);
+            $('btnHideHeaderPanel').onclick = () => applyHeaderOpen(false);
+
+            document.querySelectorAll('[data-collapse-target]').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.dataset.collapseTarget;
+                    const el = $(id);
+                    if (!el) return;
+                    setSectionCollapsed(id, !el.classList.contains('panel-collapsed'));
+                };
+            });
+
+            document.querySelectorAll('[data-jump]').forEach(btn => {
+                btn.onclick = () => {
+                    const id = btn.dataset.jump;
+                    setSectionCollapsed(id, false);
+                    const el = $(id);
+                    if (el) {
+                        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                    document.querySelectorAll('.mobile-nav-btn').forEach(x => {
+                        x.className = `mobile-nav-btn py-1.5 rounded-lg border transition ${x === btn
+                            ? 'bg-indigo-600/30 text-white border-indigo-500/60'
+                            : 'bg-panel2/80 text-slate-300 hover:text-white border-border/70'}`;
+                    });
+                };
+            });
+
+            $('btnMobileCollapseAll').onclick = () => {
+                const ids = ['secChars', 'secProduct', 'secCommands', 'secResults'];
+                const allCollapsed = ids.every(id => $(id)?.classList.contains('panel-collapsed'));
+                ids.forEach(id => setSectionCollapsed(id, !allCollapsed));
+                $('btnMobileCollapseAll').textContent = allCollapsed ? 'Ringkas' : 'Buka Semua';
+            };
 
             // Status helper
             function setStatus(msg, type = 'ok') {
@@ -1027,6 +1380,7 @@
                     localStorage.setItem(STORE.model, savedModel);
                 }
                 $('modelSelect').value = savedModel;
+                updateHeaderStatus();
             }
 
             $('btnSaveKey').onclick = () => {
@@ -1036,8 +1390,13 @@
                 localStorage.setItem(STORE.key, key);
                 localStorage.setItem(STORE.model, model);
                 localStorage.setItem(STORE.proxy, proxy);
+                updateHeaderStatus();
                 setStatus('API Key, model & pengaturan proxy tersimpan.', 'ok');
+                if (window.innerWidth < 1024 && key) {
+                    applyHeaderOpen(false);
+                }
             };
+            $('modelSelect').addEventListener('change', updateHeaderStatus);
 
             // Master Character
             function renderChars() {
@@ -1296,15 +1655,498 @@
                 $('productPreview').classList.add('hidden');
             };
 
-            document.querySelectorAll('.dur-btn').forEach(b => b.onclick = () => {
-                duration = b.dataset.dur;
-                document.querySelectorAll('.dur-btn').forEach(x => {
-                    x.className = `dur-btn py-2 rounded-lg text-xs font-semibold border transition ${x.dataset.dur === duration
-                        ? 'border-indigo-500 bg-indigo-600/25 text-indigo-200'
-                        : 'border-border bg-bg text-slate-400'
-                        }`;
+            // Duration Engine: Google Flow Defaults + Custom Duration + Indonesian Speaking-Rate Budget
+            const FLOW_PRESETS = [4, 6, 8, 10, 15];
+            const PACE_PROFILES = {
+                santai: { label: 'Santai', wps: 1.8, sps: 3.8 },
+                normal: { label: 'Normal', wps: 2.05, sps: 4.3 },
+                cepat: { label: 'Cepat', wps: 2.35, sps: 4.9 }
+            };
+
+            function clampDurSec(v) {
+                const n = Math.round(Number(v) || 8);
+                return Math.max(3, Math.min(120, n));
+            }
+
+            function stripSpeakerTags(text) {
+                return String(text || '')
+                    .replace(/^\s*\[[^\]]{1,40}\]\s*:\s*/gm, '')
+                    .replace(/\([^)]{0,60}\)/g, '')
+                    .trim();
+            }
+
+            function countIndonesianSyllables(word) {
+                const w = String(word || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+                if (!w) return 0;
+                if (/^\d+$/.test(w)) return Math.min(5, Math.max(1, w.length));
+                const cleaned = w
+                    .replace(/ny|ng|kh|sy/g, 'c')
+                    .replace(/[aiueo]{2}/g, m => (m === 'au' || m === 'ai' || m === 'oi' || m === 'ei' ? 'a' : m));
+                const groups = cleaned.match(/[aiueo]+/g);
+                return groups ? groups.length : 1;
+            }
+
+            function analyzeDialogDuration(rawText, paceKey = speechPace) {
+                const pace = PACE_PROFILES[paceKey] || PACE_PROFILES.normal;
+                const trimmed = String(rawText || '').trim();
+                if (!trimmed || trimmed.startsWith('(Tanpa dialog')) {
+                    return { words: 0, syllables: 0, pauses: 0, estSec: 0, sentences: 0 };
+                }
+                const spoken = stripSpeakerTags(trimmed);
+                const wordList = spoken.split(/\s+/).map(w => w.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, '')).filter(Boolean);
+                const words = wordList.length;
+                const syllables = wordList.reduce((acc, w) => acc + countIndonesianSyllables(w), 0);
+
+                const sentences = (spoken.match(/[.!?]+/g) || []).length;
+                const clauses = (spoken.match(/[,;:—–]+/g) || []).length;
+                const speakerTurns = Math.max(0, (trimmed.match(/^\s*\[[^\]]+\]\s*:/gm) || []).length - 1);
+
+                const pauseSec = (Math.max(0, sentences - 1) * 0.34) + (clauses * 0.16) + (speakerTurns * 0.38);
+                const byWords = words / pace.wps;
+                const bySyllables = syllables / pace.sps;
+                const estSec = Math.max(byWords, bySyllables) + pauseSec;
+
+                return {
+                    words,
+                    syllables,
+                    sentences,
+                    pauses: Number(pauseSec.toFixed(1)),
+                    estSec: Number(estSec.toFixed(1))
+                };
+            }
+
+            function computeDurationBudget(sec = durationSec, paceKey = speechPace, bufMode = endBufferMode) {
+                const totalSec = clampDurSec(sec);
+                const pace = PACE_PROFILES[paceKey] || PACE_PROFILES.normal;
+                let bufferSec = bufMode === 'auto'
+                    ? (totalSec <= 5 ? 0.7 : totalSec <= 8 ? 1.0 : totalSec <= 12 ? 1.2 : 1.5)
+                    : Math.min(totalSec * 0.4, Math.max(0.4, Number(bufMode) || 1.0));
+                bufferSec = Number(bufferSec.toFixed(1));
+                const speakSec = Number(Math.max(1.8, totalSec - bufferSec).toFixed(1));
+                const maxWords = Math.max(4, Math.floor(speakSec * pace.wps * 0.88));
+                const minWords = Math.max(3, Math.floor(maxWords * 0.68));
+                const maxSyllables = Math.max(8, Math.floor(speakSec * pace.sps * 0.88));
+
+                const veoClips = Math.max(1, Math.ceil(totalSec / 8));
+                const omniClips = Math.max(1, Math.ceil(totalSec / 15));
+                let clipLabel = '';
+                let flowTip = '';
+                if (totalSec <= 8) {
+                    clipLabel = '1 klip Veo 3.1 / Omni';
+                    flowTip = totalSec === 4 || totalSec === 6 || totalSec === 8
+                        ? `Cocok langsung dengan preset bawaan Google Flow Veo 3.1 (${totalSec}s).`
+                        : `Custom ${totalSec}s: setel Omni Flash ${totalSec}s, atau render 8s di Veo 3.1 lalu trim.`;
+                } else if (totalSec <= 15) {
+                    clipLabel = `1 klip Omni • ${veoClips} klip Veo`;
+                    flowTip = `Di Veo 3.1 batas 1 klip adalah 8s — gunakan Omni Flash (${totalSec}s) atau aktifkan pecah klip (${veoClips} klip Veo 3.1).`;
+                } else {
+                    clipLabel = `${veoClips} klip Veo / ${omniClips} klip Omni`;
+                    flowTip = `Durasi >15s wajib dirangkai di Flow: sekitar ${veoClips} klip Veo 3.1 (maks 8s/klip) atau ${omniClips} klip Omni Flash (maks 15s/klip).`;
+                }
+
+                return {
+                    totalSec,
+                    bufferSec,
+                    speakSec,
+                    minWords,
+                    maxWords,
+                    maxSyllables,
+                    pace,
+                    veoClips,
+                    omniClips,
+                    clipLabel,
+                    flowTip,
+                    needsSplit: totalSec > 8
+                };
+            }
+
+            function saveDurCfg() {
+                saveJson(STORE.durCfg, {
+                    durationSec,
+                    durMode,
+                    speechPace,
+                    endBufferMode,
+                    videoRatio,
+                    autoSplit,
+                    splitClipSize
                 });
+            }
+
+            function loadDurCfg() {
+                const c = loadJson(STORE.durCfg, null);
+                if (c && typeof c === 'object') {
+                    durationSec = clampDurSec(c.durationSec || 8);
+                    durMode = c.durMode === 'custom' ? 'custom' : 'flow';
+                    speechPace = PACE_PROFILES[c.speechPace] ? c.speechPace : 'normal';
+                    endBufferMode = ['auto', '0.6', '1.2', '1.8'].includes(String(c.endBufferMode)) ? String(c.endBufferMode) : 'auto';
+                    videoRatio = c.videoRatio === '16:9' ? '16:9' : '9:16';
+                    autoSplit = c.autoSplit !== false;
+                    splitClipSize = Number(c.splitClipSize) === 15 ? 15 : 8;
+                }
+                duration = `${durationSec}s`;
+            }
+
+            function updateMeterUi(text, kind) {
+                const budget = computeDurationBudget();
+                const isParam = kind === 'param';
+                const wrap = $(isParam ? 'paramDialogMeter' : 'outVOMeter');
+                const txtEl = $(isParam ? 'paramDialogMeterText' : 'outVOMeterText');
+                const barEl = $(isParam ? 'paramDialogMeterBar' : 'outVOMeterBar');
+                const badgeEl = isParam ? null : $('outVOMeterBadge');
+                const btnShorten = $(isParam ? 'btnShortenParamDlg' : 'btnShortenVO');
+
+                const val = String(text || '').trim();
+                if (!val || val.startsWith('(Tanpa dialog')) {
+                    wrap.classList.add('hidden');
+                    btnShorten.classList.add('hidden');
+                    return null;
+                }
+                wrap.classList.remove('hidden');
+
+                const info = analyzeDialogDuration(val);
+                const pct = Math.min(100, Math.round((info.estSec / budget.speakSec) * 100));
+                const diff = Number((info.estSec - budget.speakSec).toFixed(1));
+                barEl.style.width = `${Math.max(4, pct)}%`;
+
+                let state = 'ok';
+                if (info.estSec > budget.speakSec + 0.1) state = 'over';
+                else if (info.estSec >= budget.speakSec * 0.88) state = 'tight';
+
+                if (state === 'over') {
+                    barEl.className = 'h-full bg-rose-500 transition-all';
+                    txtEl.className = 'text-rose-300 font-medium';
+                    txtEl.textContent = `${info.words} kata (${info.syllables} suku) • Est. ~${info.estSec}s / maks ${budget.speakSec}s (+${diff}s kepanjangan!)`;
+                    if (badgeEl) {
+                        badgeEl.className = 'px-1.5 py-0.5 rounded font-semibold bg-rose-500/20 text-rose-200';
+                        badgeEl.textContent = 'Risiko kepotong';
+                    }
+                    btnShorten.classList.remove('hidden');
+                } else if (state === 'tight') {
+                    barEl.className = 'h-full bg-amber-400 transition-all';
+                    txtEl.className = 'text-amber-300 font-medium';
+                    txtEl.textContent = `${info.words} kata (${info.syllables} suku) • Est. ~${info.estSec}s / maks ${budget.speakSec}s (hampir penuh)`;
+                    if (badgeEl) {
+                        badgeEl.className = 'px-1.5 py-0.5 rounded font-semibold bg-amber-500/20 text-amber-200';
+                        badgeEl.textContent = 'Agak mepet';
+                    }
+                    btnShorten.classList.remove('hidden');
+                } else {
+                    barEl.className = 'h-full bg-emerald-500 transition-all';
+                    txtEl.className = 'text-emerald-300';
+                    txtEl.textContent = `${info.words} kata (${info.syllables} suku) • Est. ~${info.estSec}s / maks ${budget.speakSec}s (sisa jeda ${(budget.totalSec - info.estSec).toFixed(1)}s)`;
+                    if (badgeEl) {
+                        badgeEl.className = 'px-1.5 py-0.5 rounded font-semibold bg-emerald-500/20 text-emerald-200';
+                        badgeEl.textContent = 'Pas & Aman ✓';
+                    }
+                    btnShorten.classList.add('hidden');
+                }
+                return { ...info, state, budget };
+            }
+
+            function renderDurationUI() {
+                duration = `${durationSec}s`;
+                const isCustom = durMode === 'custom';
+
+                $('durModeFlow').className = `px-2 py-1 rounded-md font-semibold transition ${!isCustom ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+                $('durModeCustom').className = `px-2 py-1 rounded-md font-semibold transition ${isCustom ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-white'}`;
+                $('durFlowPanel').classList.toggle('hidden', isCustom);
+                $('durCustomPanel').classList.toggle('hidden', !isCustom);
+
+                document.querySelectorAll('.dur-btn').forEach(x => {
+                    const active = !isCustom && Number(x.dataset.dur) === durationSec;
+                    x.className = `dur-btn py-1.5 rounded-lg text-[11px] font-semibold border transition ${active
+                        ? 'border-indigo-500 bg-indigo-600/25 text-indigo-200'
+                        : 'border-border bg-panel text-slate-400 hover:text-slate-200'}`;
+                });
+
+                $('customDurInput').value = durationSec;
+                document.querySelectorAll('.quick-dur').forEach(x => {
+                    const active = Number(x.dataset.customQuick) === durationSec;
+                    x.className = `quick-dur px-2 py-0.5 rounded-md border text-[10px] transition ${active
+                        ? 'bg-indigo-600/30 border-indigo-500 text-indigo-200 font-semibold'
+                        : 'bg-panel border-border hover:border-indigo-500 text-slate-300'}`;
+                });
+
+                $('speechPace').value = speechPace;
+                $('endBuffer').value = endBufferMode;
+                $('videoRatio').value = videoRatio;
+                $('chkAutoSplit').checked = autoSplit;
+                $('splitClipSize').value = String(splitClipSize);
+
+                const b = computeDurationBudget();
+                $('durBudgetText').textContent = `Target ${b.totalSec}s • Bicara ideal ≤ ${b.speakSec}s (~${b.minWords}–${b.maxWords} kata, ≤${b.maxSyllables} suku)`;
+                $('durClipBadge').textContent = b.clipLabel;
+                $('durClipBadge').className = `px-1.5 py-0.5 rounded font-semibold ${b.totalSec <= 8 ? 'bg-emerald-500/15 text-emerald-300' : b.totalSec <= 15 ? 'bg-amber-500/15 text-amber-300' : 'bg-indigo-500/20 text-indigo-200'}`;
+                $('durFlowTip').textContent = b.flowTip;
+                $('autoSplitRow').classList.toggle('hidden', !b.needsSplit);
+                $('productSummaryBadge').textContent = `${b.totalSec}s • ${b.pace.label}`;
+
+                updateMeterUi($('paramDialog').value, 'param');
+                updateMeterUi($('outVO').value, 'out');
+            }
+
+            $('durModeFlow').onclick = () => {
+                durMode = 'flow';
+                if (!FLOW_PRESETS.includes(durationSec)) {
+                    durationSec = durationSec <= 5 ? 4 : durationSec <= 7 ? 6 : durationSec <= 9 ? 8 : durationSec <= 12 ? 10 : 15;
+                }
+                saveDurCfg();
+                renderDurationUI();
+            };
+            $('durModeCustom').onclick = () => {
+                durMode = 'custom';
+                saveDurCfg();
+                renderDurationUI();
+                $('customDurInput').focus();
+            };
+            document.querySelectorAll('.dur-btn').forEach(b => b.onclick = () => {
+                durMode = 'flow';
+                durationSec = clampDurSec(b.dataset.dur);
+                saveDurCfg();
+                renderDurationUI();
             });
+            $('customDurInput').addEventListener('input', () => {
+                const raw = $('customDurInput').value.trim();
+                if (!raw) return;
+                durationSec = clampDurSec(raw);
+                durMode = 'custom';
+                saveDurCfg();
+                renderDurationUI();
+            });
+            $('btnDurMinus').onclick = () => {
+                durationSec = clampDurSec(durationSec - 1);
+                durMode = 'custom';
+                saveDurCfg();
+                renderDurationUI();
+            };
+            $('btnDurPlus').onclick = () => {
+                durationSec = clampDurSec(durationSec + 1);
+                durMode = 'custom';
+                saveDurCfg();
+                renderDurationUI();
+            };
+            document.querySelectorAll('.quick-dur').forEach(b => b.onclick = () => {
+                durationSec = clampDurSec(b.dataset.customQuick);
+                durMode = 'custom';
+                saveDurCfg();
+                renderDurationUI();
+            });
+            $('speechPace').onchange = () => { speechPace = $('speechPace').value; saveDurCfg(); renderDurationUI(); };
+            $('endBuffer').onchange = () => { endBufferMode = $('endBuffer').value; saveDurCfg(); renderDurationUI(); };
+            $('videoRatio').onchange = () => { videoRatio = $('videoRatio').value; saveDurCfg(); renderDurationUI(); };
+            $('chkAutoSplit').onchange = () => { autoSplit = $('chkAutoSplit').checked; saveDurCfg(); };
+            $('splitClipSize').onchange = () => { splitClipSize = Number($('splitClipSize').value) === 15 ? 15 : 8; saveDurCfg(); };
+            $('paramDialog').addEventListener('input', () => updateMeterUi($('paramDialog').value, 'param'));
+
+            function shortenDialogLocal(rawText, budget = computeDurationBudget()) {
+                let text = String(rawText || '').trim();
+                if (!text) return '';
+                const fillers = [
+                    /\bbanget\b/gi, /\bsekali\b/gi, /\bjuga\b/gi, /\bsaat dipakai jalan\b/gi,
+                    /\bbuat lihat detail lengkapnya\b/gi, /\bsekarang\b/gi, /\blangsung\b/gi,
+                    /\bterlihat\b/gi, /\bsangat\b/gi, /\byang\b(?=\s+(?:halus|rapi|adem|nyaman|bagus|lembut|awet))/gi
+                ];
+                let candidate = text.replace(/\s+/g, ' ').trim();
+                if (analyzeDialogDuration(candidate).estSec <= budget.speakSec) return candidate;
+
+                // Step 1: trim filler words
+                for (const rx of fillers) {
+                    candidate = candidate.replace(rx, '').replace(/\s{2,}/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+                    if (analyzeDialogDuration(candidate).estSec <= budget.speakSec) return candidate;
+                }
+
+                // Step 2: keep first sentences + last sentence (usually CTA) if >= 3 sentences
+                const sents = candidate.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+                if (sents.length >= 3) {
+                    const last = sents[sents.length - 1];
+                    const kept = [sents[0]];
+                    for (let i = 1; i < sents.length - 1; i++) {
+                        const trial = [...kept, sents[i], last].join(' ');
+                        if (analyzeDialogDuration(trial).estSec <= budget.speakSec) kept.push(sents[i]);
+                    }
+                    const withCta = [...kept, last].join(' ');
+                    if (analyzeDialogDuration(withCta).estSec <= budget.speakSec) return withCta;
+                    candidate = withCta;
+                }
+
+                // Step 3: hard trim by words respecting speaker tags if single speaker
+                const words = candidate.split(/\s+/);
+                while (words.length > 4 && analyzeDialogDuration(words.join(' ')).estSec > budget.speakSec) {
+                    words.splice(words.length - 2, 1);
+                }
+                let out = words.join(' ').replace(/[,;:\s]+$/, '').trim();
+                if (out && !/[.!?]$/.test(out)) out += '.';
+                return out;
+            }
+
+            async function shortenDialogWithAi(rawText, budget, productCtx = '') {
+                const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
+                if (!key) {
+                    return { dialog: shortenDialogLocal(rawText, budget), source: 'Lokal' };
+                }
+                const prompt = [
+                    `Padatkan dialog affiliate Indonesia berikut agar WAJIB selesai diucapkan dalam maksimal ${budget.speakSec} detik (total klip ${budget.totalSec} detik, jeda akhir ${budget.bufferSec} detik).`,
+                    `Batas KERAS: maksimal ${budget.maxWords} kata DAN maksimal ${budget.maxSyllables} suku kata. Maksimal ${budget.totalSec <= 6 ? 1 : budget.totalSec <= 10 ? 2 : 3} kalimat pendek & natural.`,
+                    'Pertahankan inti keunggulan produk & CTA (jika ada). Tanpa basa-basi, tanpa emoji, tanpa klise AI slop.',
+                    productCtx ? `Konteks produk: ${productCtx}` : '',
+                    `Dialog asli:\n"""${rawText}"""`,
+                    `Balas JSON persis: {"dialog":"..."}`
+                ].filter(Boolean).join('\n');
+                const res = await callGemini(prompt);
+                let out = String(res?.data?.dialog || '').trim();
+                if (!out || analyzeDialogDuration(out).estSec > budget.speakSec + 0.4) {
+                    out = shortenDialogLocal(out || rawText, budget);
+                }
+                return { dialog: out, source: `Gemini (${res.model})` };
+            }
+
+            function buildFlowClips(dialog, totalSec, maxClip, baseHeader, visualGuardrails, castLine) {
+                const count = Math.max(1, Math.ceil(totalSec / maxClip));
+                if (count <= 1) return [];
+
+                const rawLines = String(dialog || '').trim();
+                const isDialogueEmpty = !rawLines || rawLines.startsWith('(Tanpa dialog');
+                let segments = [];
+
+                if (!isDialogueEmpty) {
+                    // Split by turn lines first, or sentences
+                    const chunks = rawLines.includes('\n')
+                        ? rawLines.split(/\n+/).map(s => s.trim()).filter(Boolean)
+                        : rawLines.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+                    for (let i = 0; i < count; i++) segments.push([]);
+                    chunks.forEach((ch, idx) => {
+                        const target = Math.min(count - 1, Math.floor((idx * count) / Math.max(1, chunks.length)));
+                        segments[target].push(ch);
+                    });
+                }
+
+                const clips = [];
+                let cursor = 0;
+                for (let i = 0; i < count; i++) {
+                    const remaining = totalSec - cursor;
+                    const clipsLeft = count - i;
+                    const dur = Math.min(maxClip, Math.ceil(remaining / clipsLeft));
+                    const start = cursor;
+                    const end = Math.min(totalSec, cursor + dur);
+                    cursor = end;
+                    const segDialog = isDialogueEmpty ? '' : (segments[i] || []).join(' ').trim();
+                    const segBudget = computeDurationBudget(end - start);
+                    const lines = [
+                        `${baseHeader.tags}`,
+                        `[CLIP ${i + 1}/${count} — ${start}s to ${end}s (${end - start}s duration, ${videoRatio})] ${baseHeader.title}`,
+                        castLine,
+                        i === 0 ? 'Scene Role: Opening hook — immediately show product clearly.' : i === count - 1 ? 'Scene Role: Closing proof & subtle CTA — finish speaking before end with natural hold.' : 'Scene Role: Product detail showcase — smooth continuation from previous clip last frame.',
+                        ...visualGuardrails,
+                        isDialogueEmpty
+                            ? 'No spoken dialogue.'
+                            : segDialog
+                                ? `Timing: Finish speaking within 0.3s–${segBudget.speakSec}s (leave ~${segBudget.bufferSec}s silent closing hold).\nExact spoken dialogue:\n${segDialog}`
+                                : 'No spoken dialogue in this clip (visual b-roll / breathing beat).'
+                    ].filter(Boolean);
+                    clips.push({
+                        index: i + 1,
+                        total: count,
+                        start,
+                        end,
+                        duration: end - start,
+                        dialog: segDialog,
+                        prompt: lines.join('\n')
+                    });
+                }
+                return clips;
+            }
+
+            function renderFlowClips(clips) {
+                const box = $('flowClipsBox');
+                const list = $('flowClipsList');
+                if (!Array.isArray(clips) || clips.length <= 1) {
+                    box.classList.add('hidden');
+                    list.innerHTML = '';
+                    return;
+                }
+                $('flowClipsTitle').textContent = `Pecahan Klip Google Flow (${clips.length} klip)`;
+                list.innerHTML = clips.map((cl, idx) => `
+                  <div class="p-2.5 rounded-lg bg-panel border border-border space-y-1.5">
+                    <div class="flex items-center justify-between gap-2 text-[10px]">
+                      <span class="font-semibold text-indigo-300">Klip ${cl.index}/${cl.total} • ${cl.start}–${cl.end}s (${cl.duration}s)</span>
+                      <button type="button" data-copy-clip="${idx}" class="px-2 py-0.5 rounded bg-indigo-600/25 hover:bg-indigo-600/45 border border-indigo-500/40 text-indigo-200 font-semibold transition">Copy Klip ${cl.index}</button>
+                    </div>
+                    <p class="text-[10px] text-slate-300 line-clamp-2 whitespace-pre-wrap">${esc(cl.dialog || '(B-roll / tanpa dialog)')}</p>
+                  </div>`).join('');
+                list._clips = clips;
+                box.classList.remove('hidden');
+            }
+
+            $('flowClipsList').addEventListener('click', e => {
+                const btn = e.target.closest('[data-copy-clip]');
+                if (!btn) return;
+                const clip = $('flowClipsList')._clips?.[Number(btn.dataset.copyClip)];
+                if (clip) copyText(clip.prompt, btn);
+            });
+
+            function syncDialogIntoPrompt() {
+                const newVo = $('outVO').value.trim();
+                const curPrompt = $('outPrompt').value;
+                if (!curPrompt) return;
+                const budget = computeDurationBudget();
+                const timingLine = `Audio & Timing: Speak clearly at ${budget.pace.label.toLowerCase()} natural pace and finish ALL spoken dialogue within 0.3s–${budget.speakSec}s of this ${budget.totalSec}s clip (leaving ~${budget.bufferSec}s silent hold at end). Do NOT rush or cut off mid-sentence.`;
+
+                let updated = curPrompt;
+                if (/Exact spoken dialogue:\n[\s\S]*$/m.test(updated)) {
+                    updated = updated.replace(/Exact spoken dialogue:\n[\s\S]*$/m, `Exact spoken dialogue:\n${newVo}`);
+                } else {
+                    updated = `${updated.trim()}\nExact spoken dialogue:\n${newVo}`;
+                }
+                if (/^Audio & Timing:.*$/m.test(updated)) {
+                    updated = updated.replace(/^Audio & Timing:.*$/m, timingLine);
+                }
+                $('outPrompt').value = updated;
+                $('btnSyncVOToPrompt').classList.add('hidden');
+                if (lastPromptMeta && autoSplit && budget.totalSec > splitClipSize) {
+                    const clips = buildFlowClips(newVo, budget.totalSec, splitClipSize, lastPromptMeta.header, lastPromptMeta.guardrails, lastPromptMeta.castLine);
+                    renderFlowClips(clips);
+                }
+                setStatus('Dialog / VO berhasil disinkronkan ke Prompt Video AI.', 'ok');
+            }
+
+            $('outVO').addEventListener('input', () => {
+                updateMeterUi($('outVO').value, 'out');
+                if ($('outPrompt').value.trim()) {
+                    $('btnSyncVOToPrompt').classList.remove('hidden');
+                }
+            });
+            $('btnSyncVOToPrompt').onclick = syncDialogIntoPrompt;
+
+            async function handleShortenClick(kind) {
+                const isParam = kind === 'param';
+                const target = $(isParam ? 'paramDialog' : 'outVO');
+                const btn = $(isParam ? 'btnShortenParamDlg' : 'btnShortenVO');
+                const raw = target.value.trim();
+                if (!raw) return;
+                const budget = computeDurationBudget();
+                const prodCtx = `${$('prodName').value.trim() || ''} ${$('prodBenefit').value.trim() || ''}`.trim();
+                const origLabel = btn.textContent;
+                btn.textContent = '...';
+                btn.disabled = true;
+                try {
+                    const res = await shortenDialogWithAi(raw, budget, prodCtx);
+                    target.value = res.dialog;
+                    updateMeterUi(res.dialog, kind);
+                    if (!isParam) syncDialogIntoPrompt();
+                    setStatus(`Dialog dipadatkan (${res.source}) agar muat dalam ${budget.speakSec}s (target video ${budget.totalSec}s).`, 'ok');
+                } catch (e) {
+                    const fallback = shortenDialogLocal(raw, budget);
+                    target.value = fallback;
+                    updateMeterUi(fallback, kind);
+                    if (!isParam) syncDialogIntoPrompt();
+                    setStatus(`Dialog dipadatkan secara lokal (${e.message}).`, 'info');
+                } finally {
+                    btn.textContent = origLabel;
+                    btn.disabled = false;
+                }
+            }
+            $('btnShortenParamDlg').onclick = () => handleShortenClick('param');
+            $('btnShortenVO').onclick = () => handleShortenClick('out');
 
             // Commands
             function updateTabCounts() {
@@ -1821,6 +2663,7 @@
                 activeCmds = new Set(preset.cmds);
                 if (!$('paramDialog').value.trim()) {
                     $('paramDialog').value = preset.hook(name, ben);
+                    updateMeterUi($('paramDialog').value, 'param');
                 }
                 renderCmds();
                 setStatus(`Angle "${btn.textContent.trim()}" & saran hook diterapkan.`, 'ok');
@@ -1873,7 +2716,10 @@
                     activeCmds = new Set(it.cmds);
                     renderCmds();
                 }
-                if (it.hook) $('paramDialog').value = it.hook;
+                if (it.hook) {
+                    $('paramDialog').value = it.hook;
+                    updateMeterUi($('paramDialog').value, 'param');
+                }
                 if (it.photoStyle && [...$('photoStyle').options].some(o => o.value === it.photoStyle)) {
                     $('photoStyle').value = it.photoStyle;
                 }
@@ -2007,6 +2853,8 @@
                 const ctaText = ctas.filter(x => x.checked).map(x => x.text).join(' atau ');
                 const customDlg = $('paramDialog').value.trim();
                 const isNoDialog = activeCmds.has('/nodialog');
+                const budget = computeDurationBudget();
+                duration = `${budget.totalSec}s`;
 
                 const useAntiSlop = $('chkAntiSlop').checked;
                 const useNoWeirdMotion = $('chkNoWeirdMotion').checked;
@@ -2022,38 +2870,71 @@
                 let dialog = customDlg || '';
                 let caption = '';
                 let usedAi = false;
+                let autoShortened = false;
                 const key = ($('apiKeyInput').value || localStorage.getItem(STORE.key) || '').trim();
 
                 if (key) {
-                    setStatus('Menghubungi Gemini untuk dialog & caption...', 'info');
+                    setStatus(`Menghubungi Gemini (target ${budget.totalSec}s, maks ${budget.maxWords} kata)...`, 'info');
                     try {
                         const castInfo = chars.length
                             ? chars.map(c => c.desc ? `${c.name} (${c.desc})` : c.name).join(', ')
                             : 'faceless (tanpa wajah)';
 
-                        const rules = [];
+                        const rules = [
+                            `BATAS DURASI KERAS (${budget.totalSec} DETIK): Dialog WAJIB selesai diucapkan dalam maksimal ${budget.speakSec} detik (sisakan jeda akhir ~${budget.bufferSec} detik supaya video Google Flow TIDAK terpotong).`,
+                            `TARGET PANJANG DIALOG: ${budget.minWords}–${budget.maxWords} kata (HARD LIMIT maks ${budget.maxWords} kata DAN maks ${budget.maxSyllables} suku kata) dengan tempo ${budget.pace.label.toLowerCase()} (~${budget.pace.wps} kata/detik).`,
+                            `JUMLAH KALIMAT: Maksimal ${budget.totalSec <= 6 ? 1 : budget.totalSec <= 10 ? 2 : budget.totalSec <= 16 ? 3 : Math.min(6, Math.ceil(budget.totalSec / 6))} kalimat pendek, padat, langsung ke inti, dan tetap menyisipkan CTA singkat bila relevan.`,
+                            `CONTOH SKALA: Jika 8 detik → cukup 1–2 kalimat pendek (±11 kata). Jangan menulis paragraf panjang!`
+                        ];
+                        if (isNoDialog && !customDlg) {
+                            rules.push('MODE /nodialog AKTIF: Isi field "dialog" dengan string kosong "".');
+                        }
                         if (useAntiSlop) {
                             rules.push('ANTI-AI SLOP: DILARANG keras memakai kata klise affiliate seperti "Halo guys", "Wajib punya", "Jangan sampai kehabisan", "Bikin nyesel", "Sumpah bagus banget", "Check out sekarang", atau spam emoji. Gunakan bahasa Indonesia kasual yang jujur, spesifik ke detail fisik/fungsi produk.');
                         }
                         if (useNoWeirdMotion) {
                             rules.push('FISIKA WAJAR: Jika ada arahan aksi, pastikan gerakan manusia & benda masuk akal, stabil, dan realistis.');
                         }
-                        if (isMultiChar && useSequentialDialog) {
-                            rules.push(`DIALOG BERGILIRAN (>1 KARAKTER): Terdapat ${chars.length} karakter (${chars.map(c => c.name).join(', ')}). Wajib buat dialog bergantian satu per satu dengan format "[Nama]: kalimat singkat" (maksimal 1 kalimat pendek per giliran agar muat ${duration}). DILARANG berbicara bersamaan atau serempak.`);
+                        if (isMultiChar && useSequentialDialog && !isNoDialog) {
+                            rules.push(`DIALOG BERGILIRAN (>1 KARAKTER): Terdapat ${chars.length} karakter (${chars.map(c => c.name).join(', ')}). Wajib buat dialog bergantian satu per satu dengan format "[Nama]: kalimat singkat". TOTAL kata gabungan semua karakter tetap maksimal ${budget.maxWords} kata agar muat ${budget.totalSec}s. DILARANG berbicara bersamaan.`);
                         }
 
                         const res = await callGemini(
-                            `Buat dialog & caption affiliate Indonesia untuk "${name}" (${ben}) di ${plat}, durasi ${duration}, cast: ${castInfo}, CTA: ${ctaText || 'cek detail'}.\n${rules.join('\n')}\nBalas JSON persis: {"dialog":"...","caption":"..."}`
+                            `Buat dialog & caption affiliate Indonesia untuk "${name}" (${ben}) di ${plat}, rasio ${videoRatio}, durasi ${budget.totalSec} detik, cast: ${castInfo}, CTA: ${ctaText || 'cek detail'}.\n${rules.join('\n')}\nBalas JSON persis: {"dialog":"...","caption":"..."}`
                         );
-                        if (res?.data?.dialog && !customDlg) dialog = String(res.data.dialog).trim();
+                        if (res?.data?.dialog && !customDlg && !isNoDialog) dialog = String(res.data.dialog).trim();
                         if (res?.data?.caption) caption = String(res.data.caption).trim();
                         usedAi = true;
-                        setStatus(`Berhasil dibuat dengan Gemini (${res.version}/${res.model}).`, 'ok');
+
+                        // Auto-condense second pass if Gemini dialog is still too long for the selected duration
+                        if (!customDlg && !isNoDialog && dialog) {
+                            if (useAntiSlop) dialog = sanitizeSlop(dialog) || dialog;
+                            const check = analyzeDialogDuration(dialog);
+                            if (check.estSec > budget.speakSec + 0.15) {
+                                setStatus(`Dialog awal terlalu panjang (~${check.estSec}s > ${budget.speakSec}s). Memadatkan otomatis...`, 'info');
+                                try {
+                                    const shortRes = await shortenDialogWithAi(dialog, budget, `${name} (${ben})`);
+                                    if (shortRes?.dialog) {
+                                        dialog = shortRes.dialog;
+                                        autoShortened = true;
+                                    }
+                                } catch {
+                                    dialog = shortenDialogLocal(dialog, budget);
+                                    autoShortened = true;
+                                }
+                            }
+                        }
+
+                        const finalEst = dialog && !isNoDialog ? analyzeDialogDuration(dialog).estSec : 0;
+                        setStatus(
+                            `Berhasil dibuat dengan Gemini (${res.version}/${res.model}) • Target ${budget.totalSec}s${!isNoDialog ? ` (est. dialog ~${finalEst}s${autoShortened ? ', dipadatkan otomatis' : ''})` : ''}.`,
+                            'ok'
+                        );
                     } catch (e) {
                         setStatus(`Fallback lokal aktif (${e.message}).`, 'err');
                     }
                 } else {
-                    setStatus('Mode lokal (tanpa API Key) — Prompt, Dialog & Caption dibuat.', 'info');
+                    setStatus(`Mode lokal (tanpa API Key) — Prompt & Dialog disesuaikan untuk ${budget.totalSec}s.`, 'info');
                 }
 
                 if (!dialog) {
@@ -2062,17 +2943,30 @@
                     } else if (isMultiChar && useSequentialDialog) {
                         const c1 = chars[0].name;
                         const c2 = chars[1].name;
-                        dialog = `[${c1}]: "Lihat detail ${name} ini, bagian ${ben}-nya rapi banget."\n[${c2}]: "Iya, nyaman dipakai seharian.${ctaText ? ` Tinggal ${ctaText}.` : ''}"`;
+                        if (budget.totalSec <= 6) {
+                            dialog = `[${c1}]: "${name}, ${ben}."\n[${c2}]: "${ctaText || 'Cek detail!'}"`;
+                        } else {
+                            dialog = `[${c1}]: "Lihat ${name}, ${ben}."\n[${c2}]: "Nyaman dipakai.${ctaText ? ` ${ctaText}.` : ''}"`;
+                        }
+                    } else if (budget.totalSec <= 5) {
+                        dialog = `${name}, ${ben}.${ctaText ? ` ${ctaText}.` : ''}`;
+                    } else if (budget.totalSec <= 9) {
+                        dialog = `${name} ini ${ben}.${ctaText ? ` Yuk ${ctaText}.` : ' Cek detailnya.'}`;
                     } else {
-                        dialog = `Cek ${name}, fokus di ${ben}.${ctaText ? ` Tinggal ${ctaText}.` : ''}`;
+                        dialog = `Lihat detail ${name}, unggul di ${ben}. Nyaman dan rapi dipakai.${ctaText ? ` ${ctaText}.` : ' Cek produknya sekarang.'}`;
+                    }
+                    if (!isNoDialog) {
+                        dialog = shortenDialogLocal(dialog, budget);
                     }
                 }
                 if (!caption) {
                     caption = `${name} menonjol di ${ben} — lebih jelas dilihat langsung di ${plat}.\n\n${ctaText ? `Kalau sesuai, ${ctaText}.` : 'Cek detail produknya.'}\n\n#affiliate #reviewproduk #detailproduk`;
                 }
 
-                if (useAntiSlop && !customDlg) {
+                if (useAntiSlop && !customDlg && !isNoDialog) {
                     dialog = sanitizeSlop(dialog) || dialog;
+                }
+                if (useAntiSlop && !customDlg) {
                     caption = sanitizeSlop(caption) || caption;
                 }
 
@@ -2091,17 +2985,42 @@
                     visualGuardrails.push(`Turn-Taking Dialogue Rule: Characters MUST speak strictly one at a time in clear sequential turns (${chars.map(c => c.name).join(' -> ')}). NO overlapping speech, NO simultaneous talking, NO chorus voices; non-speaking character listens or reacts silently.`);
                 }
 
+                const timingRule = isNoDialog && !customDlg
+                    ? 'No spoken dialogue.'
+                    : `Audio & Timing: Speak clearly at ${budget.pace.label.toLowerCase()} natural pace and finish ALL spoken dialogue within 0.3s–${budget.speakSec}s of this ${budget.totalSec}s clip (leaving ~${budget.bufferSec}s silent hold at end). Do NOT rush or cut off mid-sentence.`;
+
+                const orientLabel = videoRatio === '16:9' ? 'Horizontal 16:9' : 'Vertical 9:16';
                 const prompt = [
                     tags.join(' '),
-                    `Vertical 9:16 (${duration}), ${name} (${ben}).`,
+                    `${orientLabel} (${duration}), ${name} (${ben}).`,
                     castLine,
                     ...visualGuardrails,
-                    isNoDialog && !customDlg ? 'No spoken dialogue.' : `Exact spoken dialogue:\n${dialog}`
+                    timingRule,
+                    isNoDialog && !customDlg ? '' : `Exact spoken dialogue:\n${dialog}`
                 ].filter(Boolean).join('\n');
 
                 $('outPrompt').value = prompt;
                 $('outVO').value = dialog;
                 $('outCaption').value = caption;
+                $('btnSyncVOToPrompt').classList.add('hidden');
+                updateMeterUi(dialog, 'out');
+
+                lastPromptMeta = {
+                    header: { tags: tags.join(' '), title: `${name} (${ben}).` },
+                    guardrails: visualGuardrails,
+                    castLine
+                };
+                if (autoSplit && budget.totalSec > splitClipSize) {
+                    renderFlowClips(buildFlowClips(dialog, budget.totalSec, splitClipSize, lastPromptMeta.header, visualGuardrails, castLine));
+                } else {
+                    renderFlowClips([]);
+                }
+
+                // Auto-expand Results and smoothly scroll on mobile
+                setSectionCollapsed('secResults', false);
+                if (window.innerWidth < 1280) {
+                    $('secResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
 
                 history.unshift({
                     id: 'h_' + Date.now(),
@@ -2109,6 +3028,10 @@
                     name,
                     platform: plat,
                     duration,
+                    durationSec: budget.totalSec,
+                    durMode,
+                    speechPace,
+                    videoRatio,
                     prompt,
                     vo: dialog,
                     caption,
@@ -2154,8 +3077,25 @@
                 $('outPrompt').value = item.prompt || '';
                 $('outVO').value = item.vo || '';
                 $('outCaption').value = item.caption || '';
+                if (item.durationSec) {
+                    durationSec = clampDurSec(item.durationSec);
+                    durMode = item.durMode === 'custom' || !FLOW_PRESETS.includes(durationSec) ? 'custom' : 'flow';
+                } else if (item.duration) {
+                    const parsed = parseInt(String(item.duration), 10);
+                    if (parsed) {
+                        durationSec = clampDurSec(parsed);
+                        durMode = FLOW_PRESETS.includes(durationSec) ? 'flow' : 'custom';
+                    }
+                }
+                if (item.speechPace && PACE_PROFILES[item.speechPace]) speechPace = item.speechPace;
+                if (item.videoRatio === '16:9' || item.videoRatio === '9:16') videoRatio = item.videoRatio;
+                saveDurCfg();
+                renderDurationUI();
+                $('btnSyncVOToPrompt').classList.add('hidden');
+                renderFlowClips([]);
+                setSectionCollapsed('secResults', false);
                 $('historyModal').classList.add('hidden');
-                setStatus(`Riwayat "${item.name}" dimuat ke Studio.`, 'info');
+                setStatus(`Riwayat "${item.name}" dimuat ke Studio (${durationSec}s).`, 'info');
             });
 
             $('btnOpenHistory').onclick = () => {
@@ -2241,9 +3181,12 @@
             // Init
             migrateAndLoadConfig();
             loadGuardrails();
+            loadDurCfg();
             renderChars();
             renderCtas();
             renderCmds();
+            renderDurationUI();
+            applyAllPanelStates();
             $('historyCount').textContent = history.length;
         })();
     </script>
